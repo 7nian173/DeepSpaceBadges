@@ -78,6 +78,12 @@ deploy.bat
   只有 Gunsmith 在跑、Tarkov 不在跑时，才对自己拥有的 `gsx_` 枪揭穿成色。
   Tarkov 在跑时让出双击（它要开改枪界面）；没有枪械扩展时枪械分支完全不执行。
   原版枪没有赝品清单，本 MOD 也不再给原版枪开这个面板。
+- **自有鉴定件清单**：原生 `OnInspectItem → HandleCigarette/HandleStamp/HandleInjector`
+  会在 `CanOpenConfrontPanel` 里因 `IsItemOwned` 把 `confrontPanel` 关掉，所以自有香烟/
+  邮票/注射器只剩大镜。`Patch_Inspection` 在 `OnInspectItem` 后补开对应的
+  `Open*ConfrontPanel`，只绕开“自有”这一闸；`ALREADY_CONFRONTED_TAG` 与交易锁仍按原生。
+  真品香烟/邮票/注射器显示 5 格清单；赝品香烟/邮票按原生只显示 1 格，注射器赝品原生仍隐藏。
+  对质按钮需要 `PlayerStore.currentClientInstance`，自有物品没有客户实例，点击只会空转。
 - **未鉴定判定**：只看 `ItemFeature.IsExposed()`。`IsInitiallyShown` 只是 tooltip
   先展示标称值的开关，不能当「已鉴定」；旧版混用会把商人货直接画成 ✓/✗、并让一键买入的未鉴定门控失效。
 - **枪械门控**：`GunCompat` 是唯一模块。`gunsmith_expansion` 或 `gunmod_tarkov`

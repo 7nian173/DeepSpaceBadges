@@ -29,6 +29,8 @@ namespace DeepSpaceBadges
                         return true;
                     }
 
+                    LogEntry(newItem);
+
                     if (ModEntry.RequireToolOn && !ModCompat.HasInspectTool())
                     {
                         return true;
@@ -71,6 +73,29 @@ namespace DeepSpaceBadges
                     BadgeHost.NoteError(e);
                     return true;
                 }
+            }
+        }
+
+        /// <summary>双击入口实证日志；每条只打一行，便于确认是否走到本补丁。</summary>
+        private static void LogEntry(GameItem item)
+        {
+            if (ModEntry.Logger == null)
+            {
+                return;
+            }
+
+            try
+            {
+                bool owned = GeneralHelper.IsItemOwned(item);
+                ModEntry.Logger.Log("DoubleClickAction: id=" + item.identifier
+                    + " cigarette=" + item.IsTag("CIGARETTE_TAG")
+                    + " stamp=" + item.IsTag("FOOD_STAMP_TAG")
+                    + " injector=" + item.IsTag("INS_INJECTOR_TAG")
+                    + " owned=" + owned
+                    + " gunLike=" + GunCompat.IsGunLike(item));
+            }
+            catch (Exception)
+            {
             }
         }
     }
