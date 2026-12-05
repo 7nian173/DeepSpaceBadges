@@ -11,9 +11,7 @@ namespace DeepSpaceBadges
     ///                不把零售加价、砍价、活动价这类临时市场特征算进来；
     ///   Final 阶段：暂不参与（当前原版没有物品固有的 Final 增益，事件类已跳过）。
     /// 结果 = (1+innate/100)*(1+market/100) − 1，四舍五入成整数百分比。
-    ///
-    /// 有特征但合计 0% 时照样返回 true —— 让「中等纯度 / 良好成色 / 手工自酿」
-    /// 这类已判定但无加成的物品能显示 0%，而不是看起来像漏标。
+    /// 只有非 0 才返回 true；0% 不画（判定与否由 ? / ✓ / ✗ 负责）。
     /// </summary>
     internal static class QuickBadge
     {
@@ -110,6 +108,8 @@ namespace DeepSpaceBadges
 
             double innateFactor = Math.Max(0.0, 1.0 + innate / 100.0);
             double marketFactor = Math.Max(0.0, 1.0 + market / 100.0);
+            percent = (int)Math.Round((innateFactor * marketFactor - 1.0) * 100.0);
+
             // 只有确实存在非 0 增幅才画价格角标；0% 不画，不拿它表示「已判定」。
             // 已判定与否只由左侧 ? / ✓ / ✗ 提醒层负责。
             return percent != 0;

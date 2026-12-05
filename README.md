@@ -73,8 +73,14 @@ deploy.bat
 - **荧光莓**：读 `BERRY_TAG` 与 `BERRY_CONDITION_INT`，按 `InsBerryUI.OnInit` 的五态映射给分
   （2→+2、1/0→+1、−1→0、−2→−1）。`ModCompat.IsPlayerContext` 判自己的，
   直接显示；商家货仍画 `?`（可关）。收获/孵化器/证书统一由 `WineHelper.SetBerryCondition` 触发重画。
-- **双击鉴定**：prefix `ItemMouseDoubleClickHandler.DoubleClickAction(GameItem, Vector2)`，
-  四道判空后直调 `InspectionUIManager.Instance.OnInspectItem(item)`；与 ItemDetails 同挂点共存。
+- **双击鉴定**：prefix `ItemMouseDoubleClickHandler.DoubleClickAction(GameItem, Vector2)`。
+  自有枪/装备没有 `INSPECTABLE_TAG`，原生 `InspectionUIManager` 也没有枪械分支，
+  双击只会开一个空放大镜；所以自有装备改成「有放大镜/机械手时直接揭穿成色特征」
+  （`ItemFeature.SetExposed/ExposeFeature`），不再开空面板。商人/客户货仍走原生
+  `OnInspectItem`，只有香烟/邮票/注射器且非自有、未对质时才会出「赝品检查」清单。
+  ItemDetails 在跑时把双击让给它。
+- **未鉴定判定**：只看 `ItemFeature.IsExposed()`。`IsInitiallyShown` 只是 tooltip
+  先展示标称值的开关，不能当「已鉴定」；旧版混用会把商人货直接画成 ✓/✗、并让一键买入的未鉴定门控失效。
 - **工坊适配**：不再按 `gsx_` 前缀猜枪，也不再看具体 id —— 任何带
   `CATEGORY_EQUIPMENT_CONDITION` 的物品（原版枪 / Gunsmith / 其它 MOD 枪）都走成色增幅，
   `contrabandMarkUp` / `restritedMarkUp` 一并计入；`be_` 酒只走酒质/评分品质值，不折价格；

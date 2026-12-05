@@ -21,8 +21,8 @@ namespace DeepSpaceBadges
     /// 箱子这类容器不带，所以不会再被误标。
     ///
     /// 第二道门才是三态：只认「鉴定类」特征分类，用游戏原生的
-    /// isFeatureExposed / isInitiallyShown 定「是否已知」，fakeCondition 与 realCondition
-    /// 的价值修正定「真伪」，不自己猜。
+    /// isFeatureExposed 定「是否已知」，fakeCondition 与 realCondition 的价值修正定「真伪」，不自己猜。
+    /// 注意 initiallyShown 只表示 tooltip 是否先展示标称值，不能当「已鉴定」用。
     ///
     /// 分类用的是游戏里的分类字符串本身（如 "CATEGORY_WATER_PURITY"）。
     /// 注意：ItemFeatureList 里 CATEGORY_EQUIPMENT_CONDITION / CATEGORY_REPLICA /
@@ -40,7 +40,6 @@ namespace DeepSpaceBadges
         internal const string CatIngot = "CATEGORY_INGOT_PURITY";
         internal const string CatWater = "CATEGORY_WATER_PURITY";
         internal const string CatChemical = "CATEGORY_CHEMICAL_PURITY";
-        internal const string CatEquipment = "CATEGORY_EQUIPMENT_CONDITION";
         internal const string CatCigarette = "CATEGORY_GENUINE_CIGARETTE";
         internal const string CatStamp = "CATEGORY_GENUINE_STAMP";
         internal const string CatInjector = "CATEGORY_GENUINE_INJECTOR";
@@ -92,7 +91,11 @@ namespace DeepSpaceBadges
 
                     relevant = true;
 
-                    if (!revealTruth && !f.IsExposed() && !f.IsInitiallyShown())
+                    // 只有 isFeatureExposed 才代表「玩家已经核验过」。
+                    // initiallyShown 是工具提示里「先给你看标称值」的开关，不是已知真伪；
+                    // 旧逻辑把 !IsInitiallyShown 也当成未知，导致商人/未检物品直接按标称值
+                    // 出 ✓ / ✗，未鉴定门控失效。
+                    if (!revealTruth && !f.IsExposed())
                     {
                         unknown = true;
                         continue;
@@ -149,32 +152,23 @@ namespace DeepSpaceBadges
             return cate == CatIngot
                 || cate == CatWater
                 || cate == CatChemical
-                || cate == CatEquipment
                 || cate == CatCigarette
                 || cate == CatStamp
                 || cate == CatInjector
                 || cate == CatFreshness
                 || cate == CatReplica
                 || cate == CatWine;
+            // 成色 CATEGORY_EQUIPMENT_CONDITION 是肉眼可见的同档磨损，不是诈骗对装；
+            // 不进 ? / ✓ / ✗ 判定，只走价格增幅通道。
         }
 
         /// <summary>
-        /// 真实档比标称档差 → 赝品/次品。与游戏 ItemFeature.IsRealFeatureCheaper 同算法，
-        /// 但只用公开成员，避免读私有字段。
+        /// 真实档比标称档差 → 赝品/次品。直接调原生 ItemFeature.IsRealFeatureCheaper()，
+        /// 条件特征比 fake/real，非条件特征比 preExpose/valueModifier，方向与游戏完全一致。
         /// </summary>
         internal static bool IsWorseThanAdvertised(ItemFeature f)
         {
-            if (f.useCondition && f.fakeCondition != null && f.realCondition != null)
-            {
-                if (f.fakeCondition.modValue != 0 || f.realCondition.modValue != 0)
-                {
-                    return f.fakeCondition.modValue > f.realCondition.modValue;
-                }
-
-                return f.fakeCondition.compareValue > f.realCondition.compareValue;
-            }
-
-            return f.GetFakeValueModifier() > f.GetActualValueModifier();
+            return f.IsRealFeatureCheaper();
         }
     }
 }
