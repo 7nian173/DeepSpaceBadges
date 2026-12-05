@@ -1,0 +1,3 @@
+mod/*.dll
+mod/*.pdb
+dist/

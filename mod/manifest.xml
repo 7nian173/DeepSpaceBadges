@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Manifest>
+  <ID>DeepSpaceBadges</ID>
+  <Name>鉴定角标 / Appraisal Badges</Name>
+  <Author>DeepSpace</Author>
+  <ModVersion>0.1.0</ModVersion>
+  <Description>给需要鉴定的物品加三态角标：黄色 ? 未鉴定、绿色 ✓ 正品、红色 ✗ 赝品；位置与分类可配。点「全部买下」时若报价里有未鉴定物品，用游戏原生确认框提示，可跳过直接成交。纯显示层，不改数值、不写存档。 / Adds three-state appraisal badges (yellow ? unidentified, green ✓ genuine, red ✗ counterfeit) with configurable corner and per-category toggles. Warns with the vanilla confirmation panel when a bulk purchase contains unidentified items; skip to buy anyway. Display-only.</Description>
+  <GameVersions>
+    <Version>0.46D</Version>
+  </GameVersions>
+  <Prerequisites />
+  <Assemblies>
+    <Assembly>DeepSpaceBadges.dll</Assembly>
+  </Assemblies>
+  <Capabilities />
+</Manifest>
