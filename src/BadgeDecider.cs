@@ -76,7 +76,7 @@ namespace DeepSpaceBadges
                 for (int i = 0; i < features.Count; i++)
                 {
                     ItemFeature f = features[i];
-                    if (f == null || f.isDisabled || !IsRelevant(f) || !IsCategoryOn(f))
+                    if (f == null || f.isDisabled || !IsRelevant(f))
                     {
                         continue;
                     }
@@ -147,33 +147,6 @@ namespace DeepSpaceBadges
                 || cate == CatFreshness
                 || cate == CatReplica
                 || cate == CatWine;
-        }
-
-        internal static bool IsCategoryOn(ItemFeature f)
-        {
-            string cate = f.category;
-
-            if (cate == CatIngot)
-            {
-                return ModEntry.ShowIngot.Value;
-            }
-
-            if (cate == CatWater)
-            {
-                return ModEntry.ShowWater.Value;
-            }
-
-            if (cate == CatChemical)
-            {
-                return ModEntry.ShowChemical.Value;
-            }
-
-            if (cate == CatEquipment)
-            {
-                return ModEntry.ShowGun.Value;
-            }
-
-            return ModEntry.ShowMisc.Value;
         }
 
         /// <summary>

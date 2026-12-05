@@ -11,6 +11,12 @@ namespace DeepSpaceBadges
         internal Image RealImg;
         internal GameObject FakeGo;
         internal Image FakeImg;
+
+        // 快捷显示（品相合计）单独一套，可以和 -? 角标共存。
+        internal GameObject RealQuickGo;
+        internal Image RealQuickImg;
+        internal GameObject FakeQuickGo;
+        internal Image FakeQuickImg;
     }
 
     /// <summary>
@@ -30,6 +36,7 @@ namespace DeepSpaceBadges
         private static int cursor;
         private static int reportedErrors;
         private static string lastCorner;
+        private static int lastPx;
 
         // ---------------------------------------------------------------
         internal static void Install()
@@ -82,6 +89,8 @@ namespace DeepSpaceBadges
             {
                 DestroyGo(st.RealGo);
                 DestroyGo(st.FakeGo);
+                DestroyGo(st.RealQuickGo);
+                DestroyGo(st.FakeQuickGo);
             }
 
             States.Clear();
@@ -105,11 +114,13 @@ namespace DeepSpaceBadges
         // ---------------------------------------------------------------
         private void Update()
         {
-            // 配置面板改「角标位置」不会触发任何游戏事件，这里顺手盯一下值变化。
+            // 配置面板改「角标位置 / 像素大小」不会触发任何游戏事件，这里顺手盯一下值变化。
             string corner = ModEntry.CornerValue;
-            if (corner != lastCorner)
+            int px = ModEntry.BadgePxValue;
+            if (corner != lastCorner || px != lastPx)
             {
                 lastCorner = corner;
+                lastPx = px;
                 dirty = true;
                 cursor = 0;
             }

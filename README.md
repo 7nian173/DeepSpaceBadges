@@ -2,8 +2,10 @@
 
 《深空当铺：可能是偷的》(Probably Stolen, appid 4348910) 的显示层 MOD。
 
-- 给需要鉴定的物品在格子角落画三态角标：`?` 未鉴定（黄）/ `✓` 已鉴定·正品（绿）/ `✗` 已鉴定·赝品（红）
-- 角标位置四选一（左上/右上/左下/右下），每一类物品可单独开关
+- **未鉴定提醒**：给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画三态角标 ——
+  `?` 未鉴定（黄）/ `✓` 已鉴定·正品（绿）/ `✗` 已鉴定·赝品（红）
+- **快捷显示**：在另一侧底角画品相合计百分比（纯度/成色/品阶/破旧/冷藏/酒质…各项相加，最低 −100%）
+- 角标位置四选一（左上/右上/左下/右下），像素大小 4–24 可调；两类显示各自可关
 - 点「全部买下」时，若报价里有未鉴定物品，用游戏原生确认框提示，可跳过直接成交
 
 ## 目录
@@ -28,11 +30,20 @@ deploy.bat
 
 ## 设计要点（与施工卡的关系）
 
-- **画不画**：只看游戏原生标签 —— `GameItem.IsTag("INSPECTABLE_TAG")`（tooltip 那行
+分两类显示，可以同时出现在同一格物品上：
+
+- **未鉴定提醒**（`?` 黄 / `✓` 绿 / `✗` 红）：只看原生标签 `IsTag("INSPECTABLE_TAG")`（tooltip 那行
   「待鉴定物品 / 可使用放大镜进行检查」就是 `InspectableHelper.CreateInspectableTooltip` 在
-  `IsTag("INSPECTABLE_TAG")` 时加的；放大镜的 `canThisTargetItemFunc` 也认这个标签），
-  以及 `IsTag("APPRAISAL_ITEM")`（鉴定公会报价单，`AppraisalHelper.InitAppraisalItem` 打上）。
-  不按物品 id、不按分类白名单，箱子和肉眼可见的破损/二手不再进判定。
+  这个标签成立时加的；放大镜的 `canThisTargetItemFunc` 也认它）与 `IsTag("APPRAISAL_ITEM")`
+  （鉴定公会报价单，`AppraisalHelper.InitAppraisalItem` 打上）。不按物品 id，不按分类白名单。
+- **快捷显示**（品相合计百分比，如 `+85%` / `-100%`）：与游戏 `GameItem.AccumulateFeatureStages`
+  同算法，取 `GetValueStage() == Innate` 且未禁用的 `ItemFeature.GetCurrentValueMod()` 相加，
+  下限 −100%（价格为 0）。水质、金属锭纯度这两类按游戏 tooltip 的口径，只在
+  `IsFeatureDiscovered()`（检过）之后才画；合计 0 不画，避免满屏 `0%`。
+  相关公式见 `https://wiki.biligame.com/probablystolen/价格机制`。
+- **位置**：未鉴定角标贴在 `badge_corner` 指定的角（默认右下）；快捷百分比贴在另一侧底角
+  （角标在左下时让到右下）。**大小**：`badge_px`（4–24，默认 10）同时控制两类角标的像素高度，
+  百分比会按格子宽度自动缩小以免出格。
 - **三态判据**用原生语义：`ItemFeature.IsExposed()` / `IsInitiallyShown()` 定「未鉴定」，
   `fakeCondition` / `realCondition` 的 `modValue`、`compareValue` 定「正品 / 赝品」，不自己推断真伪。
 - **挂点**：角标节点挂在官方 `GameItemElement.middle`（假层挂 `fakeMiddle`）。

@@ -1,18 +1,23 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DeepSpaceBadges
 {
     /// <summary>
-    /// 运行时画三个像素风字形（11×11，白色笔画 + 透明底），用 Image.color 上色。
-    /// 不依赖任何贴图文件，MOD 文件夹里只有 dll + manifest + 本地化。
+    /// 运行时画像素风字形（11×11 的三态符号 + 5×7 数字/符号字体），白色笔画 + 透明底，
+    /// 用 Image.color 上色。不依赖任何贴图文件，MOD 文件夹里只有 dll + manifest + 本地化。
     /// </summary>
     internal static class BadgeSprites
     {
         private const int Size = 11;
+        private const int FontW = 5;
+        private const int FontH = 7;
+        private const int FontGap = 1;
 
         private static Sprite question;
         private static Sprite check;
         private static Sprite cross;
+        private static readonly Dictionary<string, Sprite> TextCache = new Dictionary<string, Sprite>();
 
         internal static void Init()
         {
@@ -24,6 +29,98 @@ namespace DeepSpaceBadges
             question = BuildQuestion();
             check = BuildCheck();
             cross = BuildCross();
+        }
+
+        // ---------------------------------------------------------------
+        // 5×7 像素字体：0-9 + + - %。整个字符串烘成一张贴图，按字符串缓存。
+        internal static int TextPixelWidth(string text)
+        {
+            if (text == null || text.Length == 0)
+            {
+                return 0;
+            }
+
+            return text.Length * (FontW + FontGap) - FontGap;
+        }
+
+        internal static int TextPixelHeight
+        {
+            get { return FontH; }
+        }
+
+        internal static Sprite Text(string text)
+        {
+            if (text == null || text.Length == 0)
+            {
+                return null;
+            }
+
+            Sprite cached;
+            if (TextCache.TryGetValue(text, out cached))
+            {
+                return cached;
+            }
+
+            int w = TextPixelWidth(text);
+            Color32[] buf = new Color32[w * FontH];
+            for (int i = 0; i < buf.Length; i++)
+            {
+                buf[i] = new Color32(255, 255, 255, 0);
+            }
+
+            for (int c = 0; c < text.Length; c++)
+            {
+                string rows = Glyph(text[c]);
+                if (rows == null)
+                {
+                    continue;
+                }
+
+                int ox = c * (FontW + FontGap);
+                for (int row = 0; row < FontH; row++)
+                {
+                    string line = rows.Substring(row * FontW, FontW);
+                    int y = FontH - 1 - row;
+                    for (int x = 0; x < FontW; x++)
+                    {
+                        if (line[x] == '1')
+                        {
+                            buf[y * w + ox + x] = new Color32(255, 255, 255, 255);
+                        }
+                    }
+                }
+            }
+
+            Texture2D tex = new Texture2D(w, FontH, TextureFormat.ARGB32, false);
+            tex.filterMode = FilterMode.Point;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            tex.SetPixels32(buf);
+            tex.Apply();
+
+            Sprite sp = Sprite.Create(tex, new Rect(0f, 0f, w, FontH), new Vector2(0.5f, 0.5f), FontH, 0, SpriteMeshType.FullRect);
+            TextCache[text] = sp;
+            return sp;
+        }
+
+        private static string Glyph(char c)
+        {
+            switch (c)
+            {
+                case '0': return "01110" + "10001" + "10001" + "10001" + "10001" + "10001" + "01110";
+                case '1': return "00100" + "01100" + "00100" + "00100" + "00100" + "00100" + "01110";
+                case '2': return "01110" + "10001" + "00001" + "00010" + "00100" + "01000" + "11111";
+                case '3': return "11111" + "00010" + "00100" + "00010" + "00001" + "10001" + "01110";
+                case '4': return "00010" + "00110" + "01010" + "10010" + "11111" + "00010" + "00010";
+                case '5': return "11111" + "10000" + "11110" + "00001" + "00001" + "10001" + "01110";
+                case '6': return "00110" + "01000" + "10000" + "11110" + "10001" + "10001" + "01110";
+                case '7': return "11111" + "00001" + "00010" + "00100" + "01000" + "01000" + "01000";
+                case '8': return "01110" + "10001" + "10001" + "01110" + "10001" + "10001" + "01110";
+                case '9': return "01110" + "10001" + "10001" + "01111" + "00001" + "00010" + "01100";
+                case '+': return "00000" + "00100" + "00100" + "11111" + "00100" + "00100" + "00000";
+                case '-': return "00000" + "00000" + "00000" + "11111" + "00000" + "00000" + "00000";
+                case '%': return "11001" + "11010" + "00010" + "00100" + "01000" + "01011" + "10011";
+                default: return null;
+            }
         }
 
         internal static Sprite For(BadgeKind kind)

@@ -19,11 +19,9 @@ namespace DeepSpaceBadges
         // ---- 配置项（自动进游戏「模组 → 齿轮设置」）----
         internal static ConfigEntry<bool> BulkWarn;
         internal static ConfigEntry<string> Corner;
-        internal static ConfigEntry<bool> ShowIngot;
-        internal static ConfigEntry<bool> ShowWater;
-        internal static ConfigEntry<bool> ShowChemical;
-        internal static ConfigEntry<bool> ShowGun;
-        internal static ConfigEntry<bool> ShowMisc;
+        internal static ConfigEntry<int> BadgePx;
+        internal static ConfigEntry<bool> ShowUnknown;
+        internal static ConfigEntry<bool> ShowQuick;
 
         /// <summary>角标位置选项。存的就是这四个字，换语言也不影响已保存的值。</summary>
         internal static readonly string[] CornerChoices = new string[] { "左上", "右上", "左下", "右下" };
@@ -45,14 +43,25 @@ namespace DeepSpaceBadges
                 Corner = cfg.Define("badge_corner", "右下", "角标",
                     delegate { return Text("cfg.corner", "角标位置"); },
                     CornerChoices,
-                    delegate { return Text("cfg.corner.tip", "角标贴在物品格子的哪个角。和其它 MOD 撞位置时换一个。"); },
+                    delegate { return Text("cfg.corner.tip", "未鉴定角标贴在物品格子的哪个角。其它 MOD 撞位置时换一个。"); },
                     false);
 
-                ShowIngot = DefineCategory(cfg, "show_ingot", "金属锭纯度");
-                ShowWater = DefineCategory(cfg, "show_water", "水纯度");
-                ShowChemical = DefineCategory(cfg, "show_chem", "化学品纯度");
-                ShowGun = DefineCategory(cfg, "show_gun", "枪械成色");
-                ShowMisc = DefineCategory(cfg, "show_misc", "其它（烟/酒/邮票/注射器/食品/锈蚀凹陷开封过期）");
+                BadgePx = cfg.Define("badge_px", 10, "角标",
+                    delegate { return Text("cfg.badge_px", "角标像素大小"); },
+                    4,
+                    24,
+                    delegate { return Text("cfg.badge_px.tip", "角标（含快捷显示的百分比）的像素高度，越小越不挡物品。默认 10。"); },
+                    false);
+
+                ShowUnknown = cfg.Define("show_unknown", true, "未鉴定提醒",
+                    delegate { return Text("cfg.show_unknown", "显示未鉴定角标"); },
+                    delegate { return Text("cfg.show_unknown.tip", "只给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画 ? / ✓ / ✗。"); },
+                    false);
+
+                ShowQuick = cfg.Define("show_quick", true, "快捷显示",
+                    delegate { return Text("cfg.show_quick", "显示品相合计"); },
+                    delegate { return Text("cfg.show_quick.tip", "在物品角上显示品相合计百分比（各项品相相加，最低 −100%），水质/金属锭纯度要检测过才显示。"); },
+                    false);
             }
             catch (Exception e)
             {
@@ -95,16 +104,6 @@ namespace DeepSpaceBadges
         }
 
         // ---------------------------------------------------------------
-        private static ConfigEntry<bool> DefineCategory(ModConfig cfg, string key, string label)
-        {
-            string labelText = label;
-            string keyText = key;
-            return cfg.Define(keyText, true, "显示分类",
-                delegate { return Text("cfg." + keyText, labelText); },
-                delegate { return Text("cfg." + keyText + ".tip", "关掉后这一类物品不再画角标。"); },
-                false);
-        }
-
         /// <summary>取本地化文本；键缺失时用调用方给的兜底中文。</summary>
         internal static string Text(string key, string fallback)
         {
@@ -125,34 +124,44 @@ namespace DeepSpaceBadges
         }
 
         // ---------------------------------------------------------------
-        internal static bool IngotOn
+        internal static bool UnknownOn
         {
-            get { return Enabled && (ShowIngot == null || ShowIngot.Value); }
+            get { return Enabled && (ShowUnknown == null || ShowUnknown.Value); }
         }
 
-        internal static bool WaterOn
+        internal static bool QuickOn
         {
-            get { return Enabled && (ShowWater == null || ShowWater.Value); }
-        }
-
-        internal static bool ChemicalOn
-        {
-            get { return Enabled && (ShowChemical == null || ShowChemical.Value); }
-        }
-
-        internal static bool GunOn
-        {
-            get { return Enabled && (ShowGun == null || ShowGun.Value); }
-        }
-
-        internal static bool MiscOn
-        {
-            get { return Enabled && (ShowMisc == null || ShowMisc.Value); }
+            get { return Enabled && (ShowQuick == null || ShowQuick.Value); }
         }
 
         internal static bool BulkWarnOn
         {
             get { return Enabled && (BulkWarn == null || BulkWarn.Value); }
+        }
+
+        /// <summary>角标边长（像素），4..24。BadgeHost 每帧比对，改了立即重画。</summary>
+        internal static int BadgePxValue
+        {
+            get
+            {
+                if (BadgePx == null)
+                {
+                    return 10;
+                }
+
+                int v = BadgePx.Value;
+                if (v < 4)
+                {
+                    return 4;
+                }
+
+                if (v > 24)
+                {
+                    return 24;
+                }
+
+                return v;
+            }
         }
 
         internal static BadgeCorner CurrentCorner
