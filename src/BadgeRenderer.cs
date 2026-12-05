@@ -6,14 +6,16 @@ namespace DeepSpaceBadges
 {
     /// <summary>
     /// 两类显示都画在 GameItemElement 上：
-    /// 1) 未鉴定提醒（? / ✓ / ✗）——挂在角上，位置可配；
-    /// 2) 快捷显示（品相合计百分比，如 +25% / −75%）——挂在另一侧底角，可与 ? 共存。
+    /// 1) 未鉴定提醒（? / ✓ / ✗）——位置可配；
+    /// 2) 快捷显示（品相合计 % / 荧光莓品质分 / MOD 物品基础价）——独立位置，可与 ? 共存。
     /// 真层挂 middle、幽灵层挂 fakeMiddle，两套都画，否则拖拽/取件预览时角标会消失。
     /// </summary>
     internal static class BadgeRenderer
     {
         private static readonly Color32 QuickGood = new Color32(76, 217, 100, 255);   // 绿
         private static readonly Color32 QuickBad = new Color32(232, 69, 60, 255);     // 红
+        private static readonly Color32 QuickZero = new Color32(245, 197, 24, 255);   // 黄
+        private static readonly Color32 PriceTint = new Color32(235, 235, 235, 255);  // 白
 
         internal static void SafeRender(GameItemElement el)
         {
@@ -36,26 +38,80 @@ namespace DeepSpaceBadges
 
             BadgeState st = BadgeHost.GetState(el);
 
-            BadgeKind kind = (ModEntry.Enabled && ModEntry.UnknownOn)
-                ? BadgeDecider.Decide(el)
-                : BadgeKind.None;
+            BadgeKind kind = BadgeKind.None;
+            string quickText = null;
+            Color32 quickColor = PriceTint;
 
-            int quickSum = 0;
-            bool quick = ModEntry.Enabled && ModEntry.QuickOn && QuickBadge.TryEvaluate(el, out quickSum);
-            string quickText = quick ? QuickBadge.Format(quickSum) : null;
+            if (ModEntry.Enabled && !ModCompat.Blacklisted(el))
+            {
+                // 归属只在需要时算：待鉴定物品（真伪直显）或荧光莓/果实。
+                // 普通物品不跑父链遍历。
+                bool mine = false;
+                bool mineKnown = false;
+                bool reveal = false;
 
-            Draw(el, st, false, kind, quickText, quickSum);
-            Draw(el, st, true, kind, quickText, quickSum);
+                if (ModEntry.DetailTruthDirectOn && BadgeDecider.NeedsAppraisal(el) && ModCompat.ItemDetailsTruthOn())
+                {
+                    mine = ModCompat.IsPlayerContext(el);
+                    mineKnown = true;
+                    reveal = mine;
+                }
+
+                kind = ModEntry.UnknownOn ? BadgeDecider.Decide(el, reveal) : BadgeKind.None;
+
+                int berryScore = 0;
+                if (ModEntry.ShowBerryOn && ModCompat.TryBerryScore(el, out berryScore))
+                {
+                    if (!mineKnown)
+                    {
+                        mine = ModCompat.IsPlayerContext(el);
+                        mineKnown = true;
+                    }
+
+                    if (mine)
+                    {
+                        quickText = ModCompat.BerryText(berryScore);
+                        quickColor = BerryTint(berryScore);
+                    }
+                    else if (ModEntry.BerryShopUnknownOn && kind == BadgeKind.None)
+                    {
+                        kind = BadgeKind.Unknown;
+                    }
+                }
+                else
+                {
+                    int sum = 0;
+                    bool gsxBlocked = ModCompat.IsGunsmithItem(el)
+                        && (!ModEntry.CompatOn || !ModCompat.GunsmithPresent);
+
+                    if (!gsxBlocked && ModEntry.QuickOn && QuickBadge.TryEvaluate(el, out sum))
+                    {
+                        quickText = QuickBadge.Format(sum);
+                        quickColor = sum > 0 ? QuickGood : QuickBad;
+                    }
+                    else
+                    {
+                        string price;
+                        if (ModCompat.TryModPrice(el, out price))
+                        {
+                            quickText = price;
+                            quickColor = PriceTint;
+                        }
+                    }
+                }
+            }
+
+            Draw(el, st, false, kind, quickText, quickColor);
+            Draw(el, st, true, kind, quickText, quickColor);
         }
 
-        private static void Draw(GameItemElement el, BadgeState st, bool fake, BadgeKind kind, string quickText, int quickSum)
+        private static void Draw(GameItemElement el, BadgeState st, bool fake, BadgeKind kind, string quickText, Color32 quickColor)
         {
             TreeNodeRender parent = fake ? el.fakeMiddle : el.middle;
-            bool any = kind != BadgeKind.None || quickText != null;
 
-            if (!any || parent == null || parent.rectTransform == null)
+            if (parent == null || parent.rectTransform == null)
             {
-                Hide(st, fake, kind != BadgeKind.None, quickText != null);
+                HideLayer(st, fake);
                 return;
             }
 
@@ -63,13 +119,13 @@ namespace DeepSpaceBadges
             {
                 if (!FakeVisible(el))
                 {
-                    Hide(st, fake, true, true);
+                    HideLayer(st, fake);
                     return;
                 }
             }
             else if (!RealVisible(el))
             {
-                Hide(st, fake, true, true);
+                HideLayer(st, fake);
                 return;
             }
 
@@ -105,93 +161,140 @@ namespace DeepSpaceBadges
 
             // ---- 未鉴定提醒 ----
             Image img = EnsureNode(el, st, fake, false, prt);
-            if (img != null && kind != BadgeKind.None)
+            if (img != null)
             {
-                RectTransform rt = img.rectTransform;
-                rt.anchorMin = new Vector2(0f, 1f);
-                rt.anchorMax = new Vector2(0f, 1f);
-                rt.pivot = new Vector2(0f, 1f);
-                rt.sizeDelta = new Vector2(px, px);
-
-                float x = 0f;
-                float y = 0f;
-                switch (corner)
+                if (kind == BadgeKind.None)
                 {
-                    case BadgeCorner.TopRight:
-                        x = w - px - 1f;
-                        break;
-                    case BadgeCorner.BottomLeft:
-                        y = -(h - px - 1f);
-                        break;
-                    case BadgeCorner.BottomRight:
-                        x = w - px - 1f;
-                        y = -(h - px - 1f);
-                        break;
+                    img.enabled = false;
                 }
+                else
+                {
+                    float x;
+                    float y;
+                    CornerXY(corner, w, h, px, px, out x, out y);
 
-                rt.anchoredPosition = new Vector2(x, y);
-                rt.localEulerAngles = new Vector3(0f, 0f, -parentZ);
-                rt.localScale = new Vector3(parentFlipped ? -1f : 1f, 1f, 1f);
+                    RectTransform rt = img.rectTransform;
+                    rt.anchorMin = new Vector2(0f, 1f);
+                    rt.anchorMax = new Vector2(0f, 1f);
+                    rt.pivot = new Vector2(0f, 1f);
+                    rt.sizeDelta = new Vector2(px, px);
+                    rt.anchoredPosition = new Vector2(x, y);
+                    rt.localEulerAngles = new Vector3(0f, 0f, -parentZ);
+                    rt.localScale = new Vector3(parentFlipped ? -1f : 1f, 1f, 1f);
 
-                img.sprite = BadgeSprites.For(kind);
-                img.color = BadgeSprites.Tint(kind);
-                img.raycastTarget = false;
-                img.preserveAspect = true;
-                img.enabled = true;
+                    img.sprite = BadgeSprites.For(kind);
+                    img.color = BadgeSprites.Tint(kind);
+                    img.raycastTarget = false;
+                    img.preserveAspect = true;
+                    img.enabled = true;
+                }
             }
-            else if (img != null)
-            {
-                img.enabled = false;
-            }
 
-            // ---- 快捷显示（品相合计）----
+            // ---- 快捷显示 ----
             Image q = EnsureNode(el, st, fake, true, prt);
-            if (q != null && quickText != null)
+            if (q != null)
             {
-                int texW = BadgeSprites.TextPixelWidth(quickText);
-                int texH = BadgeSprites.TextPixelHeight;
-
-                float scale = (float)px / texH;
-                float maxW = w - 2f;
-                if (texW * scale > maxW)
-                {
-                    scale = maxW / texW;
-                }
-
-                float qh = texH * scale;
-                float qw = texW * scale;
-
-                if (qh < 4f || qw <= 0f)
+                if (quickText == null)
                 {
                     q.enabled = false;
                 }
                 else
                 {
-                    RectTransform rt = q.rectTransform;
-                    rt.anchorMin = new Vector2(0f, 1f);
-                    rt.anchorMax = new Vector2(0f, 1f);
-                    rt.pivot = new Vector2(0f, 1f);
-                    rt.sizeDelta = new Vector2(qw, qh);
+                    int texW = BadgeSprites.TextPixelWidth(quickText);
+                    int texH = BadgeSprites.TextPixelHeight;
 
-                    // 未鉴定角标在左下时，快捷显示让到右下；其余情况统一在左下。
-                    bool rightSide = corner == BadgeCorner.BottomLeft;
-                    float x = rightSide ? (w - qw - 1f) : 1f;
-                    rt.anchoredPosition = new Vector2(x, -(h - qh - 1f));
+                    BadgeCorner qCorner = ModEntry.CurrentQuickCorner;
+                    bool conflict = kind != BadgeKind.None && qCorner == corner;
+                    if (conflict)
+                    {
+                        qCorner = OppositeSide(qCorner);
+                    }
 
-                    rt.localEulerAngles = new Vector3(0f, 0f, -parentZ);
-                    rt.localScale = new Vector3(parentFlipped ? -1f : 1f, 1f, 1f);
+                    float scale = (float)px / texH;
+                    float maxW = conflict ? (w - px - 3f) : (w - 2f);
+                    if (maxW < 4f)
+                    {
+                        maxW = w - 2f;
+                    }
 
-                    q.sprite = BadgeSprites.Text(quickText);
-                    q.color = quickSum > 0 ? QuickGood : QuickBad;
-                    q.raycastTarget = false;
-                    q.preserveAspect = false;
-                    q.enabled = true;
+                    if (texW * scale > maxW)
+                    {
+                        scale = maxW / texW;
+                    }
+
+                    float qh = texH * scale;
+                    float qw = texW * scale;
+
+                    if (qh < 4f || qw <= 0f)
+                    {
+                        q.enabled = false;
+                    }
+                    else
+                    {
+                        float x;
+                        float y;
+                        CornerXY(qCorner, w, h, qw, qh, out x, out y);
+
+                        RectTransform rt = q.rectTransform;
+                        rt.anchorMin = new Vector2(0f, 1f);
+                        rt.anchorMax = new Vector2(0f, 1f);
+                        rt.pivot = new Vector2(0f, 1f);
+                        rt.sizeDelta = new Vector2(qw, qh);
+                        rt.anchoredPosition = new Vector2(x, y);
+                        rt.localEulerAngles = new Vector3(0f, 0f, -parentZ);
+                        rt.localScale = new Vector3(parentFlipped ? -1f : 1f, 1f, 1f);
+
+                        q.sprite = BadgeSprites.Text(quickText);
+                        q.color = quickColor;
+                        q.raycastTarget = false;
+                        q.preserveAspect = false;
+                        q.enabled = true;
+                    }
                 }
             }
-            else if (q != null)
+        }
+
+        private static void CornerXY(BadgeCorner corner, float w, float h, float iw, float ih, out float x, out float y)
+        {
+            x = 1f;
+            y = -1f;
+
+            switch (corner)
             {
-                q.enabled = false;
+                case BadgeCorner.TopRight:
+                    x = w - iw - 1f;
+                    break;
+                case BadgeCorner.BottomLeft:
+                    y = -(h - ih - 1f);
+                    break;
+                case BadgeCorner.BottomRight:
+                    x = w - iw - 1f;
+                    y = -(h - ih - 1f);
+                    break;
             }
+        }
+
+        private static BadgeCorner OppositeSide(BadgeCorner corner)
+        {
+            if (corner == BadgeCorner.TopLeft) return BadgeCorner.TopRight;
+            if (corner == BadgeCorner.TopRight) return BadgeCorner.TopLeft;
+            if (corner == BadgeCorner.BottomLeft) return BadgeCorner.BottomRight;
+            return BadgeCorner.BottomLeft;
+        }
+
+        private static Color32 BerryTint(int score)
+        {
+            if (score > 0)
+            {
+                return QuickGood;
+            }
+
+            if (score == 0)
+            {
+                return QuickZero;
+            }
+
+            return QuickBad;
         }
 
         private static Image EnsureNode(GameItemElement el, BadgeState st, bool fake, bool quick, RectTransform parent)
@@ -245,24 +348,19 @@ namespace DeepSpaceBadges
             return img;
         }
 
-        private static void Hide(BadgeState st, bool fake, bool unknown, bool quick)
+        private static void HideLayer(BadgeState st, bool fake)
         {
-            if (unknown)
+            Image img = fake ? st.FakeImg : st.RealImg;
+            Image quick = fake ? st.FakeQuickImg : st.RealQuickImg;
+
+            if (img != null && img.enabled)
             {
-                Image img = fake ? st.FakeImg : st.RealImg;
-                if (img != null && img.enabled)
-                {
-                    img.enabled = false;
-                }
+                img.enabled = false;
             }
 
-            if (quick)
+            if (quick != null && quick.enabled)
             {
-                Image img = fake ? st.FakeQuickImg : st.RealQuickImg;
-                if (img != null && img.enabled)
-                {
-                    img.enabled = false;
-                }
+                quick.enabled = false;
             }
         }
 

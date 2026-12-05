@@ -35,8 +35,7 @@ namespace DeepSpaceBadges
         private static bool dirty;
         private static int cursor;
         private static int reportedErrors;
-        private static string lastCorner;
-        private static int lastPx;
+        private static string lastConfig;
 
         // ---------------------------------------------------------------
         internal static void Install()
@@ -114,13 +113,24 @@ namespace DeepSpaceBadges
         // ---------------------------------------------------------------
         private void Update()
         {
-            // 配置面板改「角标位置 / 像素大小」不会触发任何游戏事件，这里顺手盯一下值变化。
-            string corner = ModEntry.CornerValue;
-            int px = ModEntry.BadgePxValue;
-            if (corner != lastCorner || px != lastPx)
+            // 配置面板改任何显示项都不会触发游戏事件，这里顺手盯一下值变化。
+            string config = ModEntry.CornerValue
+                + "|" + ModEntry.QuickCornerValue
+                + "|" + ModEntry.BadgePxValue
+                + "|" + ModEntry.UnknownOn
+                + "|" + ModEntry.QuickOn
+                + "|" + ModEntry.ShowBerryOn
+                + "|" + ModEntry.BerryShopUnknownOn
+                + "|" + ModEntry.HideContainersOn
+                + "|" + ModEntry.HideMachinesOn
+                + "|" + ModEntry.BlacklistExtraValue
+                + "|" + ModEntry.DetailTruthDirectOn
+                + "|" + ModEntry.ShowModPriceOn
+                + "|" + ModEntry.CompatOn;
+
+            if (config != lastConfig)
             {
-                lastCorner = corner;
-                lastPx = px;
+                lastConfig = config;
                 dirty = true;
                 cursor = 0;
             }

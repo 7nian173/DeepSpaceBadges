@@ -61,6 +61,15 @@ namespace DeepSpaceBadges
 
         internal static BadgeKind Decide(GameItem item)
         {
+            return Decide(item, false);
+        }
+
+        /// <summary>
+        /// revealTruth=true 时忽略「未揭穿」门槛，直接按 fake/real 比较给 ✓ / ✗。
+        /// 只在 ItemDetails 开了真伪直显、且物品属于玩家上下文时由渲染层传入。
+        /// </summary>
+        internal static BadgeKind Decide(GameItem item, bool revealTruth)
+        {
             if (!NeedsAppraisal(item))
             {
                 return BadgeKind.None;
@@ -83,7 +92,7 @@ namespace DeepSpaceBadges
 
                     relevant = true;
 
-                    if (!f.IsExposed() && !f.IsInitiallyShown())
+                    if (!revealTruth && !f.IsExposed() && !f.IsInitiallyShown())
                     {
                         unknown = true;
                         continue;

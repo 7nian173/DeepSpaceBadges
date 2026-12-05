@@ -143,5 +143,45 @@ namespace DeepSpaceBadges
                 BadgeHost.RequestRefreshAll();
             }
         }
+
+        // ---- v0.3：荧光莓品质 / 收获 / 归属翻转 ----
+
+        [HarmonyPatch(typeof(WineHelper), "SetBerryCondition", new Type[] { typeof(GameItem), typeof(int), typeof(int) })]
+        internal static class SetBerryConditionPatch
+        {
+            private static void Postfix()
+            {
+                BadgeHost.RequestRefreshAll();
+            }
+        }
+
+        [HarmonyPatch(typeof(PlantHarvest), "Output", new Type[] { typeof(PlantHarvestContext), typeof(GameItem) })]
+        internal static class PlantHarvestOutputPatch
+        {
+            private static void Postfix(GameItem item)
+            {
+                ModCompat.MarkPlayerProduced(item);
+                BadgeHost.RequestRefreshAll();
+            }
+        }
+
+        [HarmonyPatch(typeof(PlantHarvestContext), "Output", new Type[] { typeof(GameItem) })]
+        internal static class HarvestContextOutputPatch
+        {
+            private static void Postfix(GameItem item)
+            {
+                ModCompat.MarkPlayerProduced(item);
+                BadgeHost.RequestRefreshAll();
+            }
+        }
+
+        [HarmonyPatch(typeof(GeneralHelper), "SetItemOwned", new Type[] { typeof(GameItem), typeof(bool) })]
+        internal static class SetItemOwnedPatch
+        {
+            private static void Postfix()
+            {
+                BadgeHost.RequestRefreshAll();
+            }
+        }
     }
 }

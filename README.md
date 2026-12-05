@@ -4,8 +4,11 @@
 
 - **未鉴定提醒**：给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画三态角标 ——
   `?` 未鉴定（黄）/ `✓` 已鉴定·正品（绿）/ `✗` 已鉴定·赝品（红）
-- **快捷显示**：在另一侧底角画品相合计百分比（纯度/成色/品阶/破旧/冷藏/酒质…各项相加，最低 −100%）
-- 角标位置四选一（左上/右上/左下/右下），像素大小 4–24 可调；两类显示各自可关
+- **快捷显示**：品相合计百分比（纯度/成色/品阶/破旧/冷藏/酒质…各项相加，最低 −100%）；
+  荧光莓/工坊果实显示品质分 `+2 / +1 / 0 / −1`；没有品相层的工坊物品可显示基础价
+- **两套独立位置**（各四选一）、像素大小 4–24 可调；容器/机器默认不画（消除箱子的 −75% 误标）
+- **双击快速鉴定**：持有放大镜/机械手时，双击待鉴定物品直接打开原生鉴定页
+- **工坊适配**：Gunsmith 成色 %、酿酒酒质 %、ItemDetails 真伪直显联动；只在检测到 MOD 时启用
 - 点「全部买下」时，若报价里有未鉴定物品，用游戏原生确认框提示，可跳过直接成交
 
 ## 目录
@@ -41,11 +44,21 @@ deploy.bat
   下限 −100%（价格为 0）。水质、金属锭纯度这两类按游戏 tooltip 的口径，只在
   `IsFeatureDiscovered()`（检过）之后才画；合计 0 不画，避免满屏 `0%`。
   相关公式见 `https://wiki.biligame.com/probablystolen/价格机制`。
-- **位置**：未鉴定角标贴在 `badge_corner` 指定的角（默认右下）；快捷百分比贴在另一侧底角
-  （角标在左下时让到右下）。**大小**：`badge_px`（4–24，默认 10）同时控制两类角标的像素高度，
+- **位置**：未鉴定角标贴 `badge_corner`（默认右下），快捷显示贴 `quick_corner`（默认左下），各自四选一；
+  两套同角时快捷层自动换到水平另一侧。**大小**：`badge_px`（4–24，默认 10）同时控制两类角标，
   百分比会按格子宽度自动缩小以免出格。
 - **三态判据**用原生语义：`ItemFeature.IsExposed()` / `IsInitiallyShown()` 定「未鉴定」，
   `fakeCondition` / `realCondition` 的 `modValue`、`compareValue` 定「正品 / 赝品」，不自己推断真伪。
+- **黑名单**：`CONTAINER_TAG` 容器 + itemType `MACHINE` / `STANDARD_MACHINE_TAG` / `BROKEN_MACHINE_TAG` 机器，
+  默认两类都不画；`blacklist_extra` 可补逗号分隔的标签/类型。
+- **荧光莓**：读 `BERRY_TAG` 与 `BERRY_CONDITION_INT`，按 `InsBerryUI.OnInit` 的五态映射给分
+  （2→+2、1/0→+1、−1→0、−2→−1）。`GeneralHelper.IsItemOwned` 或「父容器非非自有」判自己的，
+  直接显示；商家货仍画 `?`（可关）。收获/孵化器/证书统一由 `WineHelper.SetBerryCondition` 触发重画。
+- **双击鉴定**：prefix `ItemMouseDoubleClickHandler.DoubleClickAction(GameItem, Vector2)`，
+  四道判空后直调 `InspectionUIManager.Instance.OnInspectItem(item)`；与 ItemDetails 同挂点共存。
+- **工坊适配**：`gsx_` 枪沿用成色 Innate %，配件/弹药无品相层时才显示 `unitValue`；`be_` 酒沿用酒质+冰镇 %，
+  果实走品质分；ItemDetails 只读其 `show_authenticity` 开关（`ModConfig.Find` + `BoxedValue`），结论自算。
+  全部用 `ModHelper.IsModRunning` 惰性缓存，没装 MOD 时不进分支。
 - **挂点**：角标节点挂在官方 `GameItemElement.middle`（假层挂 `fakeMiddle`）。
   施工卡原写 `markOverlayNode`，实测它是 `AnimalMarkHelper` 的动物标记方块——
   `UpdateMarkOverlay` 每次都会把它的 `sizeDelta` 强制改成 5px×5px、改色并切 `image.enabled`，

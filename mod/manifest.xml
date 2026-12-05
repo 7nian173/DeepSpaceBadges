@@ -3,8 +3,8 @@
   <ID>DeepSpaceBadges</ID>
   <Name>鉴定角标 / Appraisal Badges</Name>
   <Author>DeepSpace</Author>
-  <ModVersion>0.2.0</ModVersion>
-  <Description>两类角标：1) 未鉴定提醒——只给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画 ? / ✓ / ✗；2) 快捷显示——在角上显示品相合计百分比（水质、金属锭纯度、化学品、枪械状况、破旧/二手/冷藏/酒质等，各项相加，最低 −100%）。角标位置与像素大小可配。点「全部买下」时若报价里有未鉴定物品，用游戏原生确认框提示，可跳过直接成交。纯显示层，不改数值、不写存档。 / Two kinds of badges: an unidentified reminder (? / ✓ / ✗) only on items the game flags for appraisal, and a quick total-quality percentage (purity, condition, wear, cold, wine, etc., summed, floor -100%). Configurable corner and pixel size. Warns with the vanilla confirmation panel on bulk purchases containing unidentified items. Display-only.</Description>
+  <ModVersion>0.3.0</ModVersion>
+  <Description>两类角标：1) 未鉴定提醒——只给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画 ? / ✓ / ✗；2) 快捷显示——品相合计百分比 / 荧光莓品质分 / 工坊物品基础价，可独立四向摆放。新增容器/机器黑名单、双击快速鉴定、荧光莓按收获健康显示品质（自己的直接显示、商家仍画 ?），以及 Gunsmith / 酿酒 / ItemDetails 运行期适配。纯显示层，不改数值、不写存档。 / Two kinds of badges: an unidentified reminder (? / ✓ / ✗) only on items the game flags for appraisal, and a quick display (total-quality percentage, berry grade, or mod item base price) with its own corner. Adds container/machine blacklist, double-click inspection, berry grade display, and runtime compatibility with Gunsmith, Brewing and ItemDetails. Display-only.</Description>
   <GameVersions>
     <Version>0.46D</Version>
   </GameVersions>
