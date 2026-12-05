@@ -34,8 +34,11 @@ deploy.bat
   施工卡原写 `markOverlayNode`，实测它是 `AnimalMarkHelper` 的动物标记方块——
   `UpdateMarkOverlay` 每次都会把它的 `sizeDelta` 强制改成 5px×5px、改色并切 `image.enabled`，
   把角标直接放在它下面会和原生标记抢同一节点。挂在它的父节点 `middle` 上坐标系等价且不冲突。
-- **可见性**：真层跟 `markHiddenWithBackground`（背景被隐藏时角标一起隐藏，不泄露暗格内容），
-  假层跟 `fakeBackground.image.enabled`（拖拽/取件幽灵层没开时不画，避免重影）。
+- **可见性**：真层跟 `background.image.enabled`（`ToggleBackground` 会同步改写私有 `markHiddenWithBackground`，
+  背景被隐藏时角标一起隐藏，不泄露暗格内容），假层跟 `fakeBackground.image.enabled`（幽灵层没开时不画，避免重影）。
+- **不申请任何权限**：不用 `Traverse` / `AccessTools` / `System.Reflection`。实机 scanner v4 会把
+  `HarmonyLib.Traverse.GetValue` 判成 `reflection-external` 并拒载（弹窗「使用了清单文件中未声明的权限」）。
+  自检：`tools/verify/ScanReflection.cs`（`reflection hits: 0` 才算干净）。
 - **刷新**：`ValidateSelectLocked` postfix + 鉴定/净化/评级等 Helper 的 postfix → 标记脏，
   下一个 `Update` 分帧重画（每帧最多 40 个元素）。
 - **批量购买**：拦 `NegociationUIManager.BuyMultipleItem` 与 `PlayerStore.BuyAllItemFromTable`，

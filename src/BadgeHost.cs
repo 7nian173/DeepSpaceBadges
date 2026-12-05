@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using HarmonyLib;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,7 +7,6 @@ namespace DeepSpaceBadges
 {
     internal sealed class BadgeState
     {
-        internal Traverse HiddenField;
         internal GameObject RealGo;
         internal Image RealImg;
         internal GameObject FakeGo;
@@ -61,15 +59,6 @@ namespace DeepSpaceBadges
             }
 
             st = new BadgeState();
-            try
-            {
-                st.HiddenField = Traverse.Create(el).Field("markHiddenWithBackground");
-            }
-            catch (Exception)
-            {
-                st.HiddenField = null;
-            }
-
             States[el] = st;
             Order.Add(el);
             return st;

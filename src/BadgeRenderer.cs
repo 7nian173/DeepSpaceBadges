@@ -53,7 +53,7 @@ namespace DeepSpaceBadges
                     return;
                 }
             }
-            else if (!RealVisible(st))
+            else if (!RealVisible(el))
             {
                 Hide(st, fake);
                 return;
@@ -147,13 +147,12 @@ namespace DeepSpaceBadges
                 return img;
             }
 
-            GameObject go = new GameObject(fake ? "DSB_GhostBadge" : "DSB_Badge",
-                typeof(RectTransform), typeof(Image));
-            RectTransform rt = go.GetComponent<RectTransform>();
+            GameObject go = new GameObject(fake ? "DSB_GhostBadge" : "DSB_Badge");
+            RectTransform rt = go.AddComponent<RectTransform>();
             rt.SetParent(parent, false);
             rt.SetAsLastSibling();
 
-            img = go.GetComponent<Image>();
+            img = go.AddComponent<Image>();
             img.raycastTarget = false;
             img.preserveAspect = true;
 
@@ -180,21 +179,21 @@ namespace DeepSpaceBadges
             }
         }
 
-        /// <summary>背景被隐藏（如暗格里的物品）时角标一起隐藏，别把藏起来的东西标出来。</summary>
-        private static bool RealVisible(BadgeState st)
+        /// <summary>
+        /// 背景被隐藏（如暗格/不可见物品）时角标一起隐藏，别把藏起来的东西标出来。
+        /// 读的是 background 的 Image 开关（ToggleBackground 里 background.image.enabled = enabled，
+        /// 与私有的 markHiddenWithBackground 同步）。只走公开成员，不碰反射。
+        /// </summary>
+        private static bool RealVisible(GameItemElement el)
         {
-            if (st.HiddenField == null)
-            {
-                return true;
-            }
-
             try
             {
-                return !st.HiddenField.GetValue<bool>();
+                return el.background != null
+                    && el.background.image != null
+                    && el.background.image.enabled;
             }
             catch (Exception)
             {
-                st.HiddenField = null;
                 return true;
             }
         }
