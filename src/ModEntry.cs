@@ -31,7 +31,6 @@ namespace DeepSpaceBadges
         internal static ConfigEntry<bool> DoubleClickInspect;
         internal static ConfigEntry<bool> RequireInspectTool;
         internal static ConfigEntry<bool> DetailTruthDirect;
-        internal static ConfigEntry<bool> ShowModPrice;
         internal static ConfigEntry<bool> CompatMods;
 
         /// <summary>角标位置选项。存的就是这四个字，换语言也不影响已保存的值。</summary>
@@ -60,7 +59,7 @@ namespace DeepSpaceBadges
                 QuickCorner = cfg.Define("quick_corner", "左下", "鉴定相关",
                     delegate { return Text("cfg.quick_corner", "快捷显示位置"); },
                     CornerChoices,
-                    delegate { return Text("cfg.quick_corner.tip", "品相百分比 / 荧光莓品质 / MOD 物品价格贴在哪个角。与未鉴定角标同角时自动换到水平另一侧。"); },
+                    delegate { return Text("cfg.quick_corner.tip", "价格增幅 / 品质数值贴在哪个角。与未鉴定角标同角时自动换到水平另一侧。"); },
                     false);
 
                 BadgePx = cfg.Define("badge_px", 10, "鉴定相关",
@@ -83,18 +82,18 @@ namespace DeepSpaceBadges
                     false);
 
                 ShowQuick = cfg.Define("show_quick", true, "鉴定相关",
-                    delegate { return Text("cfg.show_quick", "显示品相合计"); },
-                    delegate { return Text("cfg.show_quick.tip", "在物品角上显示品相合计百分比（各项品相相加，最低 −100%），水质/金属锭纯度要检测过才显示。"); },
+                    delegate { return Text("cfg.show_quick", "显示价格增幅"); },
+                    delegate { return Text("cfg.show_quick.tip", "只算物品自身的价格特征（成色/纯度/黑市溢价等），按原版分阶段算法换算成百分比；只有非 0 增幅才显示，0% 不画（鉴定与否由 ? / ✓ / ✗ 负责）。不显示绝对售价。"); },
                     false);
 
                 ShowBerry = cfg.Define("show_berry", true, "鉴定相关",
-                    delegate { return Text("cfg.show_berry", "显示荧光莓品质"); },
-                    delegate { return Text("cfg.show_berry.tip", "荧光莓与工坊果实按品质显示 +2 / +1 / 0 / −1。自己的（种出/自有容器）直接显示；商家货默认画 ?。"); },
+                    delegate { return Text("cfg.show_berry", "显示品质数值"); },
+                    delegate { return Text("cfg.show_berry.tip", "荧光莓 / 酒 / 发酵类机器的品质值。主字如 +2，次数紧跟右侧小字 ×N（如 +1×1）。自己的（种出/自有容器）直接显示；商家货默认画 ?。"); },
                     false);
 
                 BerryShopUnknown = cfg.Define("berry_shop_unknown", true, "鉴定相关",
-                    delegate { return Text("cfg.berry_shop_unknown", "非自有荧光莓仍画问号"); },
-                    delegate { return Text("cfg.berry_shop_unknown.tip", "商家卖的荧光莓未鉴定时仍画 ?，不泄露品质。关掉后非自有荧光莓不画任何角标。"); },
+                    delegate { return Text("cfg.berry_shop_unknown", "非自有品质仍画问号"); },
+                    delegate { return Text("cfg.berry_shop_unknown.tip", "商家卖的荧光莓/酒等未鉴定时仍画 ?，不泄露品质。关掉后非自有品质不画任何角标。"); },
                     false);
 
                 HideContainers = cfg.Define("hide_containers", true, "过滤",
@@ -126,11 +125,6 @@ namespace DeepSpaceBadges
                 DetailTruthDirect = cfg.Define("detail_truth_direct", true, "兼容",
                     delegate { return Text("cfg.detail_truth_direct", "ItemDetails 开真伪直显时跟着直显"); },
                     delegate { return Text("cfg.detail_truth_direct.tip", "检测到 ItemDetails 且它开了「直接显示真伪」时，自己的物品跳过问号直接画 ✓ / ✗；商家物品仍画 ?。结论由本 MOD 自算。"); },
-                    false);
-
-                ShowModPrice = cfg.Define("show_mod_price", true, "兼容",
-                    delegate { return Text("cfg.show_mod_price", "MOD 物品显示基础价"); },
-                    delegate { return Text("cfg.show_mod_price.tip", "Gunsmith 配件/弹药、酿酒非酒类等没有品相层的物品，改为在角上显示基础价数字（unitValue）。"); },
                     false);
 
                 CompatMods = cfg.Define("compat_mods", true, "兼容",
@@ -254,11 +248,6 @@ namespace DeepSpaceBadges
         internal static bool DetailTruthDirectOn
         {
             get { return Enabled && (DetailTruthDirect == null || DetailTruthDirect.Value); }
-        }
-
-        internal static bool ShowModPriceOn
-        {
-            get { return Enabled && (ShowModPrice == null || ShowModPrice.Value); }
         }
 
         internal static bool CompatOn

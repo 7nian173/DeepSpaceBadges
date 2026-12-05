@@ -1,28 +1,33 @@
+using System;
 using System.Collections.Generic;
 
 namespace DeepSpaceBadges
 {
     /// <summary>
-    /// 快捷显示：品相合计（%）。
-    /// 品相层 = 所有「品相」特征的百分比相加，乘到基础价值上；合计最低算到 −100%
-    /// （价格为 0）。与游戏自己的 <c>GameItem.AccumulateFeatureStages</c> 同算法：
-    /// 只累加 <c>GetValueStage() == Innate</c> 且未禁用的特征，数值取
-    /// <c>ItemFeature.GetCurrentValueMod()</c>（未揭穿时给标签值，揭穿后给真实值）。
+    /// 价格增幅：只算物品自身带的、会进入原版价格复合的特征，
+    /// 与 <c>GameItem.AccumulateFeatureStages</c> / <c>ComposeStagedValue</c> 同算法：
+    ///   Innate 阶段：百分点相加；
+    ///   Market 阶段：只认黑市/管制溢价（contrabandMarkUp / restritedMarkUp），
+    ///                不把零售加价、砍价、活动价这类临时市场特征算进来；
+    ///   Final 阶段：暂不参与（当前原版没有物品固有的 Final 增益，事件类已跳过）。
+    /// 结果 = (1+innate/100)*(1+market/100) − 1，四舍五入成整数百分比。
     ///
-    /// 水质/金属锭纯度这两类，游戏自己的 tooltip 只在
-    /// <c>IsFeatureDiscovered()</c> 成立时才显示纯度，所以这里同样等「检过」再画，
-    /// 避免把没检过的瓶子按基础值标成 0%。
+    /// 有特征但合计 0% 时照样返回 true —— 让「中等纯度 / 良好成色 / 手工自酿」
+    /// 这类已判定但无加成的物品能显示 0%，而不是看起来像漏标。
     /// </summary>
     internal static class QuickBadge
     {
         internal const string CatWater = "CATEGORY_WATER_PURITY";
         internal const string CatIngot = "CATEGORY_INGOT_PURITY";
+        internal const string CatChemical = "CATEGORY_CHEMICAL_PURITY";
 
-        internal const int Floor = -100;
+        // 固有市场溢价分类（ItemFeatureList 里 valueStage=Market 的两类）
+        internal const string CatContraband = "contrabandMarkUp";
+        internal const string CatRestricted = "restritedMarkUp";
 
-        internal static bool TryEvaluate(GameItem item, out int sum)
+        internal static bool TryPrice(GameItem item, out int percent)
         {
-            sum = 0;
+            percent = 0;
 
             if (item == null || item.itemFeatures == null)
             {
@@ -31,6 +36,8 @@ namespace DeepSpaceBadges
 
             List<ItemFeature> features = item.itemFeatures;
             bool any = false;
+            int innate = 0;
+            int market = 0;
 
             for (int i = 0; i < features.Count; i++)
             {
@@ -40,21 +47,59 @@ namespace DeepSpaceBadges
                     continue;
                 }
 
-                if (f.GetValueStage() != ItemFeature.ValueStage.Innate)
+                // 事件特征（限时活动价）不是物品自身属性。
+                if (f.featureType == ItemFeature.FeatureType.Event)
+                {
+                    continue;
+                }
+
+                ItemFeature.ValueStage stage = f.GetValueStage();
+                if (stage == ItemFeature.ValueStage.Final)
                 {
                     continue;
                 }
 
                 string cate = f.category;
+
+                // 酿酒相关只走品质通道，不折价格（酒质特征的 +75/−100 等一律不进价格角标）。
+                if (cate == "CATEGORY_WINE_QUALITY")
+                {
+                    continue;
+                }
+
+                // 真伪/复制品是鉴定结论，不是价格特征；不参与价格增幅，免得满屏 0%。
+                if (cate != null && (cate.StartsWith("CATEGORY_GENUINE_") || cate == "CATEGORY_REPLICA"))
+                {
+                    continue;
+                }
+
+                // 水质/金属锭纯度要「检过」才算已知，避免把没检过的瓶子标成 0%。
                 if (cate == CatWater || cate == CatIngot)
                 {
                     if (!f.IsFeatureDiscovered())
                     {
-                        return false;
+                        continue;
                     }
                 }
 
-                sum += f.GetCurrentValueMod();
+                if (stage == ItemFeature.ValueStage.Market)
+                {
+                    if (cate != CatContraband && cate != CatRestricted)
+                    {
+                        continue;
+                    }
+                }
+
+                int mod = f.GetCurrentValueMod();
+                if (stage == ItemFeature.ValueStage.Innate)
+                {
+                    innate += mod;
+                }
+                else
+                {
+                    market += mod;
+                }
+
                 any = true;
             }
 
@@ -63,23 +108,21 @@ namespace DeepSpaceBadges
                 return false;
             }
 
-            if (sum < Floor)
-            {
-                sum = Floor;
-            }
-
-            // 合计 0 不占地方：多数普通物品都是 0，画出来只会满屏 0%。
-            return sum != 0;
+            double innateFactor = Math.Max(0.0, 1.0 + innate / 100.0);
+            double marketFactor = Math.Max(0.0, 1.0 + market / 100.0);
+            // 只有确实存在非 0 增幅才画价格角标；0% 不画，不拿它表示「已判定」。
+            // 已判定与否只由左侧 ? / ✓ / ✗ 提醒层负责。
+            return percent != 0;
         }
 
-        internal static string Format(int sum)
+        internal static string Format(int percent)
         {
-            if (sum > 0)
+            if (percent > 0)
             {
-                return "+" + sum + "%";
+                return "+" + percent + "%";
             }
 
-            return sum + "%";
+            return percent + "%";
         }
     }
 }

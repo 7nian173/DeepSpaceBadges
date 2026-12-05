@@ -12,11 +12,17 @@ namespace DeepSpaceBadges
         internal GameObject FakeGo;
         internal Image FakeImg;
 
-        // 快捷显示（品相合计）单独一套，可以和 -? 角标共存。
+        // 快捷显示（价格增幅 / 品质数值）单独一套，可以和 ? 角标共存。
         internal GameObject RealQuickGo;
         internal Image RealQuickImg;
         internal GameObject FakeQuickGo;
         internal Image FakeQuickImg;
+
+        // 品质数值右侧的小号 ×N（紧跟主字、底边对齐）。
+        internal GameObject RealSupGo;
+        internal Image RealSupImg;
+        internal GameObject FakeSupGo;
+        internal Image FakeSupImg;
     }
 
     /// <summary>
@@ -90,6 +96,8 @@ namespace DeepSpaceBadges
                 DestroyGo(st.FakeGo);
                 DestroyGo(st.RealQuickGo);
                 DestroyGo(st.FakeQuickGo);
+                DestroyGo(st.RealSupGo);
+                DestroyGo(st.FakeSupGo);
             }
 
             States.Clear();
@@ -125,7 +133,6 @@ namespace DeepSpaceBadges
                 + "|" + ModEntry.HideMachinesOn
                 + "|" + ModEntry.BlacklistExtraValue
                 + "|" + ModEntry.DetailTruthDirectOn
-                + "|" + ModEntry.ShowModPriceOn
                 + "|" + ModEntry.CompatOn;
 
             if (config != lastConfig)

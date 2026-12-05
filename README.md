@@ -4,11 +4,16 @@
 
 - **未鉴定提醒**：给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画三态角标 ——
   `?` 未鉴定（黄）/ `✓` 已鉴定·正品（绿）/ `✗` 已鉴定·赝品（红）
-- **快捷显示**：品相合计百分比（纯度/成色/品阶/破旧/冷藏/酒质…各项相加，最低 −100%）；
-  荧光莓/工坊果实显示品质分 `+2 / +1 / 0 / −1`；没有品相层的工坊物品可显示基础价
-- **两套独立位置**（各四选一）、像素大小 4–24 可调；容器/机器默认不画（消除箱子的 −75% 误标）
+- **快捷显示（两类）**：
+  1. **价格增幅**：只算物品自身带的价格特征（成色、纯度、黑市/管制溢价），按原版
+     `AccumulateFeatureStages` / `ComposeStagedValue` 分阶段换算成 `+25%` / `-15%`；
+     只有非 0 才画，0% 不画（“判定过没有”只由三态角标负责），不显示绝对售价。
+  2. **品质数值**：荧光莓 `+2/+1/0/-1`、酒评分 `+2`、酵母/反应器 `+1`，紧跟主字右侧小号 `×N`
+     （N = 还能发酵几次）。
+- **两套独立位置**（各四选一）、像素大小 4–24 可调；容器/机器只有外观/破损特征时不画（消除箱子的 −75% 误标），
+  带纯度/成色/酒质等有效特征的容器与机器会正常显示
 - **双击快速鉴定**：持有放大镜/机械手时，双击待鉴定物品直接打开原生鉴定页
-- **工坊适配**：Gunsmith 成色 %、酿酒酒质 %、ItemDetails 真伪直显联动；只在检测到 MOD 时启用
+- **工坊适配**：Gunsmith 成色 %、酿酒品质值、ItemDetails 真伪直显联动；只在检测到 MOD 时启用
 - 点「全部买下」时，若报价里有未鉴定物品，用游戏原生确认框提示，可跳过直接成交
 
 ## 目录
@@ -39,25 +44,42 @@ deploy.bat
   「待鉴定物品 / 可使用放大镜进行检查」就是 `InspectableHelper.CreateInspectableTooltip` 在
   这个标签成立时加的；放大镜的 `canThisTargetItemFunc` 也认它）与 `IsTag("APPRAISAL_ITEM")`
   （鉴定公会报价单，`AppraisalHelper.InitAppraisalItem` 打上）。不按物品 id，不按分类白名单。
-- **快捷显示**（品相合计百分比，如 `+85%` / `-100%`）：与游戏 `GameItem.AccumulateFeatureStages`
-  同算法，取 `GetValueStage() == Innate` 且未禁用的 `ItemFeature.GetCurrentValueMod()` 相加，
-  下限 −100%（价格为 0）。水质、金属锭纯度这两类按游戏 tooltip 的口径，只在
-  `IsFeatureDiscovered()`（检过）之后才画；合计 0 不画，避免满屏 `0%`。
+- **价格增幅**（如 `+100%`）：与 `GameItem.AccumulateFeatureStages` 同算法，
+  Innate 阶段把未禁用特征的 `GetCurrentValueMod()` 百分点相加；Market 阶段只认
+  `contrabandMarkUp` / `restritedMarkUp`（黑市 / 管制溢价），不把零售加价、砍价、活动价
+  这类临时市场特征算进来；`CATEGORY_GENUINE_*` / `CATEGORY_REPLICA` 是鉴定结论不是价格特征，
+  也不计。Final 阶段与 Event 特征跳过。合成
+  `(1+innate/100)*(1+market/100)−1`。水质、金属锭纯度按原生 tooltip 口径，只在
+  `IsFeatureDiscovered()`（检过）之后参与。**只有非 0 增幅才画；0% 不画**——「有没有判定过」
+  只由 `? / ✓ / ✗` 那一层负责。绝对售价（`unitValue` / `GetCurrentValue`）不归本 MOD。
   相关公式见 `https://wiki.biligame.com/probablystolen/价格机制`。
+- **品质数值**：荧光莓读 `BERRY_CONDITION_INT`（2→+2、1/0→+1、−1→0、−2→−1）；
+  酒读 `WINE_SCORE_INT`（评分 2 = 手工自酿档），所有酿酒相关只走品质、不折价格，
+  陈酿等绝对金额不显示；酵母/反应器读 `WINE_YEAST_TAG`
+  （手册写明「酵母 +1 分，不叠加」），次数 `×N` 用
+  `ceil(FERMENTATION_TIME_REMAINING_INT / WINE_YEAST_POWER_INT)`（与 `WineHelper.CreateTooltip`
+  同一算法），无剩余时间时记 1。自己的直接显示；商家货默认画 `?`。
 - **位置**：未鉴定角标贴 `badge_corner`（默认右下），快捷显示贴 `quick_corner`（默认左下），各自四选一；
-  两套同角时快捷层自动换到水平另一侧。**大小**：`badge_px`（4–24，默认 10）同时控制两类角标，
-  百分比会按格子宽度自动缩小以免出格。
+  两套同角时快捷层自动换到水平另一侧。**大小**：`badge_px`（4–24，默认 10）是主字高度。
+- **`+N ×N` 排版**：主字 `+1` 用完整 `badge_px`；`×N` 是**紧跟主字右侧**的小号乘式，
+  字号 = 主字 60%（默认 10px 主字 → 6px 小字），间距 1 个字体像素（随整体缩放），
+  **底边对齐**（小字顶边 = 主字底边 + 小字高度），不是右上角上标。整组按格子宽度等比缩小。
 - **三态判据**用原生语义：`ItemFeature.IsExposed()` / `IsInitiallyShown()` 定「未鉴定」，
   `fakeCondition` / `realCondition` 的 `modValue`、`compareValue` 定「正品 / 赝品」，不自己推断真伪。
-- **黑名单**：`CONTAINER_TAG` 容器 + itemType `MACHINE` / `STANDARD_MACHINE_TAG` / `BROKEN_MACHINE_TAG` 机器，
-  默认两类都不画；`blacklist_extra` 可补逗号分隔的标签/类型。
+- **黑名单**：`CONTAINER_TAG` 容器与 itemType `MACHINE` / `STANDARD_MACHINE_TAG` / `BROKEN_MACHINE_TAG`
+  机器，只有在特征全是外观/破损（`SHABBY` / `SECOND_HAND` / `RUSTED` / `EXPIRED` / `DENTED` /
+  `OPEN_BOX` / `FREE` / `MODULE_STUCK`）时才吞掉；带纯度、成色、酒质、鉴定类特征的会放行。
+  酿酒拓展的 `be_` 机器不做无特征拦截。`blacklist_extra` 可补逗号分隔的标签/类型。
 - **荧光莓**：读 `BERRY_TAG` 与 `BERRY_CONDITION_INT`，按 `InsBerryUI.OnInit` 的五态映射给分
-  （2→+2、1/0→+1、−1→0、−2→−1）。`GeneralHelper.IsItemOwned` 或「父容器非非自有」判自己的，
+  （2→+2、1/0→+1、−1→0、−2→−1）。`ModCompat.IsPlayerContext` 判自己的，
   直接显示；商家货仍画 `?`（可关）。收获/孵化器/证书统一由 `WineHelper.SetBerryCondition` 触发重画。
 - **双击鉴定**：prefix `ItemMouseDoubleClickHandler.DoubleClickAction(GameItem, Vector2)`，
   四道判空后直调 `InspectionUIManager.Instance.OnInspectItem(item)`；与 ItemDetails 同挂点共存。
-- **工坊适配**：`gsx_` 枪沿用成色 Innate %，配件/弹药无品相层时才显示 `unitValue`；`be_` 酒沿用酒质+冰镇 %，
-  果实走品质分；ItemDetails 只读其 `show_authenticity` 开关（`ModConfig.Find` + `BoxedValue`），结论自算。
+- **工坊适配**：不再按 `gsx_` 前缀猜枪，也不再看具体 id —— 任何带
+  `CATEGORY_EQUIPMENT_CONDITION` 的物品（原版枪 / Gunsmith / 其它 MOD 枪）都走成色增幅，
+  `contrabandMarkUp` / `restritedMarkUp` 一并计入；`be_` 酒只走酒质/评分品质值，不折价格；
+  果实走品质分；
+  ItemDetails 只读其 `show_authenticity` 开关（`ModConfig.Find` + `BoxedValue`），结论自算。
   全部用 `ModHelper.IsModRunning` 惰性缓存，没装 MOD 时不进分支。
 - **挂点**：角标节点挂在官方 `GameItemElement.middle`（假层挂 `fakeMiddle`）。
   施工卡原写 `markOverlayNode`，实测它是 `AnimalMarkHelper` 的动物标记方块——

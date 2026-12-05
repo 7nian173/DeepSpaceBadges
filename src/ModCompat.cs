@@ -220,7 +220,7 @@ namespace DeepSpaceBadges
 
             try
             {
-                if (ModEntry.HideContainersOn && item.IsTag(TagContainer))
+                if (ModEntry.HideContainersOn && item.IsTag(TagContainer) && !HasInformativeFeature(item))
                 {
                     return true;
                 }
@@ -230,7 +230,12 @@ namespace DeepSpaceBadges
                         || item.IsTag(TagStandardMachine)
                         || item.IsTag(TagBrokenMachine)))
                 {
-                    return true;
+                    // 酿酒拓展的机器（酵母反应器等）自带品质/次数数据，交给显示层判断；
+                    // 其余机器只有在外观/破损特征时才吞掉，避免把有增益的机器一起藏了。
+                    if (!(BrewingPresent && IsBrewingItem(item)) && !HasInformativeFeature(item))
+                    {
+                        return true;
+                    }
                 }
 
                 string extra = ModEntry.BlacklistExtraValue;
@@ -255,6 +260,56 @@ namespace DeepSpaceBadges
             catch (Exception)
             {
                 return false;
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// 容器/机器身上有没有「值得显示」的特征：纯度、成色、酒质、鉴定类，
+        /// 或除外观/破损之外的任何特征。只有纯外观/破损（如箱子的 −75% 破旧）才吞掉。
+        /// </summary>
+        private static bool HasInformativeFeature(GameItem item)
+        {
+            try
+            {
+                List<ItemFeature> features = item.itemFeatures;
+                if (features == null)
+                {
+                    return false;
+                }
+
+                for (int i = 0; i < features.Count; i++)
+                {
+                    ItemFeature f = features[i];
+                    if (f == null || f.isDisabled)
+                    {
+                        continue;
+                    }
+
+                    string cate = f.category;
+                    if (cate == null)
+                    {
+                        continue;
+                    }
+
+                    if (cate == "CATEGORY_SHABBY"
+                        || cate == "CATEGORY_SECOND_HAND"
+                        || cate == "CATEGORY_RUSTED"
+                        || cate == "CATEGORY_EXPIRED"
+                        || cate == "CATEGORY_DENTED"
+                        || cate == "CATEGORY_OPEN_BOX"
+                        || cate == "CATEGORY_FREE"
+                        || cate == "CATEGORY_MODULE_STUCK")
+                    {
+                        continue;
+                    }
+
+                    return true;
+                }
+            }
+            catch (Exception)
+            {
             }
 
             return false;
@@ -309,81 +364,6 @@ namespace DeepSpaceBadges
             {
                 return false;
             }
-        }
-
-        internal static string BerryText(int score)
-        {
-            if (score > 0)
-            {
-                return "+" + score;
-            }
-
-            return score.ToString();
-        }
-
-        // ---------------------------------------------------------------
-        /// <summary>没有品相层的工坊物品，退回显示基础价（unitValue）。</summary>
-        internal static bool TryModPrice(GameItem item, out string text)
-        {
-            text = null;
-            if (!ModEntry.ShowModPriceOn || !ModEntry.CompatOn || item == null)
-            {
-                return false;
-            }
-
-            if (!(IsGunsmithItem(item) || IsBrewingItem(item)))
-            {
-                return false;
-            }
-
-            // 有 Innate 特征（哪怕合计是 0）就说明它有自己的品相层，
-            // 不要用价格顶替 0% 的成色/酒质。
-            if (HasInnateFeature(item))
-            {
-                return false;
-            }
-
-            try
-            {
-                long value = item.unitValue;
-                if (value <= 0 || value > 999999)
-                {
-                    return false;
-                }
-
-                text = value.ToString();
-                return true;
-            }
-            catch (Exception)
-            {
-                return false;
-            }
-        }
-
-        private static bool HasInnateFeature(GameItem item)
-        {
-            try
-            {
-                List<ItemFeature> features = item.itemFeatures;
-                if (features == null)
-                {
-                    return false;
-                }
-
-                for (int i = 0; i < features.Count; i++)
-                {
-                    ItemFeature f = features[i];
-                    if (f != null && !f.isDisabled && f.GetValueStage() == ItemFeature.ValueStage.Innate)
-                    {
-                        return true;
-                    }
-                }
-            }
-            catch (Exception)
-            {
-            }
-
-            return false;
         }
 
         // ---------------------------------------------------------------
