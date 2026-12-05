@@ -28,6 +28,11 @@ deploy.bat
 
 ## 设计要点（与施工卡的关系）
 
+- **画不画**：只看游戏原生标签 —— `GameItem.IsTag("INSPECTABLE_TAG")`（tooltip 那行
+  「待鉴定物品 / 可使用放大镜进行检查」就是 `InspectableHelper.CreateInspectableTooltip` 在
+  `IsTag("INSPECTABLE_TAG")` 时加的；放大镜的 `canThisTargetItemFunc` 也认这个标签），
+  以及 `IsTag("APPRAISAL_ITEM")`（鉴定公会报价单，`AppraisalHelper.InitAppraisalItem` 打上）。
+  不按物品 id、不按分类白名单，箱子和肉眼可见的破损/二手不再进判定。
 - **三态判据**用原生语义：`ItemFeature.IsExposed()` / `IsInitiallyShown()` 定「未鉴定」，
   `fakeCondition` / `realCondition` 的 `modValue`、`compareValue` 定「正品 / 赝品」，不自己推断真伪。
 - **挂点**：角标节点挂在官方 `GameItemElement.middle`（假层挂 `fakeMiddle`）。
