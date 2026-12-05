@@ -12,8 +12,8 @@
      （N = 还能发酵几次）。
 - **两套独立位置**（各四选一）、像素大小 4–24 可调；容器/机器只有外观/破损特征时不画（消除箱子的 −75% 误标），
   带纯度/成色/酒质等有效特征的容器与机器会正常显示
-- **双击快速鉴定**：持有放大镜/机械手时，双击待鉴定物品直接打开原生鉴定页
-- **工坊适配**：Gunsmith 成色 %、酿酒品质值、ItemDetails 真伪直显联动；只在检测到 MOD 时启用
+- **双击快速鉴定**：持有放大镜/机械手时，双击待鉴定物品直接打开原生鉴定页；枪械扩展在跑时才接管枪械双击
+- **工坊适配**：Gunsmith/Tarkov 枪械附加逻辑统一门控、酿酒品质值、ItemDetails 真伪直显联动；只在检测到 MOD 时启用
 - 点「全部买下」时，若报价里有未鉴定物品，用游戏原生确认框提示，可跳过直接成交
 
 ## 目录
@@ -74,19 +74,22 @@ deploy.bat
   （2→+2、1/0→+1、−1→0、−2→−1）。`ModCompat.IsPlayerContext` 判自己的，
   直接显示；商家货仍画 `?`（可关）。收获/孵化器/证书统一由 `WineHelper.SetBerryCondition` 触发重画。
 - **双击鉴定**：prefix `ItemMouseDoubleClickHandler.DoubleClickAction(GameItem, Vector2)`。
-  自有枪/装备没有 `INSPECTABLE_TAG`，原生 `InspectionUIManager` 也没有枪械分支，
-  双击只会开一个空放大镜；所以自有装备改成「有放大镜/机械手时直接揭穿成色特征」
-  （`ItemFeature.SetExposed/ExposeFeature`），不再开空面板。商人/客户货仍走原生
-  `OnInspectItem`，只有香烟/邮票/注射器且非自有、未对质时才会出「赝品检查」清单。
-  ItemDetails 在跑时把双击让给它。
+  普通鉴定件仍走原生 `InspectionUIManager.OnInspectItem`；枪械双击收进 `GunCompat`：
+  只有 Gunsmith 在跑、Tarkov 不在跑时，才对自己拥有的 `gsx_` 枪揭穿成色。
+  Tarkov 在跑时让出双击（它要开改枪界面）；没有枪械扩展时枪械分支完全不执行。
+  原版枪没有赝品清单，本 MOD 也不再给原版枪开这个面板。
 - **未鉴定判定**：只看 `ItemFeature.IsExposed()`。`IsInitiallyShown` 只是 tooltip
   先展示标称值的开关，不能当「已鉴定」；旧版混用会把商人货直接画成 ✓/✗、并让一键买入的未鉴定门控失效。
-- **工坊适配**：不再按 `gsx_` 前缀猜枪，也不再看具体 id —— 任何带
-  `CATEGORY_EQUIPMENT_CONDITION` 的物品（原版枪 / Gunsmith / 其它 MOD 枪）都走成色增幅，
-  `contrabandMarkUp` / `restritedMarkUp` 一并计入；`be_` 酒只走酒质/评分品质值，不折价格；
-  果实走品质分；
-  ItemDetails 只读其 `show_authenticity` 开关（`ModConfig.Find` + `BoxedValue`），结论自算。
-  全部用 `ModHelper.IsModRunning` 惰性缓存，没装 MOD 时不进分支。
+- **枪械门控**：`GunCompat` 是唯一模块。`gunsmith_expansion` 或 `gunmod_tarkov`
+  任一在跑（且总兼容开关开）→ 整套枪械附加逻辑启用；都没跑 → 整块跳过。
+  门控状态每次启动只打一行：
+  `GunCompat 启用/关闭（Gunsmith … / Tarkov …）`，不重试、不报错。
+  原版枪不因门控而丢成色增幅——成色百分比是通用 `QuickBadge` 路径，任何带
+  `CATEGORY_EQUIPMENT_CONDITION` 的物品都算，门控关闭也照常出。
+- **成色与真伪**：原版枪只有成色百分比，没有真伪数据，因此不画 ✓/✗，也不进赝品清单。
+  `Gunsmith` 的 `gsx_` 枪也只多出“成色揭穿”这一项；它没有 `CATEGORY_GENUINE_*` /
+  `fakeCondition` / `realCondition` 数据，所以枪械真伪判定保留在 `GunCompat` 里但不产生角标。
+  `be_` 酒只走酒质/评分品质值，不折价格；果实走品质分。
 - **挂点**：角标节点挂在官方 `GameItemElement.middle`（假层挂 `fakeMiddle`）。
   施工卡原写 `markOverlayNode`，实测它是 `AnimalMarkHelper` 的动物标记方块——
   `UpdateMarkOverlay` 每次都会把它的 `sizeDelta` 强制改成 5px×5px、改色并切 `image.enabled`，

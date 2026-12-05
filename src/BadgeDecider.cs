@@ -55,6 +55,13 @@ namespace DeepSpaceBadges
                 return false;
             }
 
+            // 枪械/装备没有原版真伪数据，也不该走枪械赝品清单；
+            // 统一交给 GunCompat 门控，原版枪只保留通用成色百分比。
+            if (GunCompat.IsGunLike(item))
+            {
+                return false;
+            }
+
             return item.IsTag(TagInspectable) || item.IsTag(TagAppraisal);
         }
 

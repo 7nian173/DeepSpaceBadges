@@ -129,7 +129,7 @@ namespace DeepSpaceBadges
 
                 CompatMods = cfg.Define("compat_mods", true, "兼容",
                     delegate { return Text("cfg.compat_mods", "启用已安装 MOD 适配"); },
-                    delegate { return Text("cfg.compat_mods.tip", "自动识别 Gunsmith / 酿酒 / ItemDetails，只在检测到时启用对应显示。") + "\n" + ModCompat.Summary(); },
+                    delegate { return Text("cfg.compat_mods.tip", "自动识别枪械扩展（Gunsmith / Tarkov）、酿酒、ItemDetails；枪械附加逻辑整套跟随枪械扩展门控，未检测到就完全跳过。") + "\n" + ModCompat.Summary(); },
                     false);
             }
             catch (Exception e)
@@ -153,7 +153,8 @@ namespace DeepSpaceBadges
 
             if (Logger != null)
             {
-                Logger.Log(ModId + " v" + manifest.ModVersion + " loaded. " + ModCompat.Summary());
+                Logger.Log(ModId + " v" + manifest.ModVersion + " loaded. "
+                    + ModCompat.Summary() + " | " + GunCompat.GateSummary());
             }
         }
 

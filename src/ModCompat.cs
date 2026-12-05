@@ -12,7 +12,6 @@ namespace DeepSpaceBadges
     /// </summary>
     internal static class ModCompat
     {
-        internal const string IdGunsmith = "gunsmith_expansion";
         internal const string IdBrewing = "brewing_expansion";
         internal const string IdItemDetails = "item_details";
 
@@ -24,7 +23,6 @@ namespace DeepSpaceBadges
         internal const string TagBerry = "BERRY_TAG";
         internal const string TagBerryCondition = "BERRY_CONDITION_INT";
 
-        private static bool? presentGunsmith;
         private static bool? presentBrewing;
         private static bool? presentItemDetails;
 
@@ -33,9 +31,9 @@ namespace DeepSpaceBadges
 
         internal static void ResetCache()
         {
-            presentGunsmith = null;
             presentBrewing = null;
             presentItemDetails = null;
+            GunCompat.ResetCache();
             PlayerProduced.Clear();
         }
 
@@ -53,11 +51,6 @@ namespace DeepSpaceBadges
             }
 
             PlayerProduced.Add(item.uniqueId);
-        }
-
-        internal static bool GunsmithPresent
-        {
-            get { return IsPresent(ref presentGunsmith, IdGunsmith); }
         }
 
         internal static bool BrewingPresent
@@ -92,11 +85,6 @@ namespace DeepSpaceBadges
         }
 
         // ---------------------------------------------------------------
-        internal static bool IsGunsmithItem(GameItem item)
-        {
-            return item != null && item.identifier != null && item.identifier.StartsWith("gsx_", StringComparison.Ordinal);
-        }
-
         internal static bool IsBrewingItem(GameItem item)
         {
             return item != null && item.identifier != null && item.identifier.StartsWith("be_", StringComparison.Ordinal);
@@ -475,7 +463,10 @@ namespace DeepSpaceBadges
                     }
 
                     string id = mod.Manifest.ID;
-                    if (id != IdGunsmith && id != IdBrewing && id != IdItemDetails)
+                    if (id != GunCompat.IdGunsmith
+                        && id != GunCompat.IdTarkov
+                        && id != IdBrewing
+                        && id != IdItemDetails)
                     {
                         continue;
                     }
@@ -493,7 +484,7 @@ namespace DeepSpaceBadges
 
                 if (sb.Length == 0)
                 {
-                    return "MOD 检测：未发现 Gunsmith / 酿酒 / ItemDetails";
+                    return "MOD 检测：未发现枪械扩展 / 酿酒 / ItemDetails";
                 }
 
                 return "MOD 检测：" + sb.ToString();
