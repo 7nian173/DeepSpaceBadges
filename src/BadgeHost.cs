@@ -6,7 +6,6 @@ namespace DeepSpaceBadges
 {
     internal sealed class BadgeState
     {
-        // 0..2 = 真层(主/快捷/小字)，3..5 = 幽灵层(主/快捷/小字)
         internal readonly Image[] Nodes = new Image[6];
     }
     internal sealed class BadgeHost : MonoBehaviour
@@ -33,6 +32,7 @@ namespace DeepSpaceBadges
             dirty = true;
             cursor = 0;
         }
+        internal static void Refresh(GameItem item, ItemFeature f) { try { EmporiumEntry e = EmporiumEntry.Instance; GameItemElement el = f != null ? (e == null ? null : e.FindItemByUniqueID(f.parentItemUniqueId) as GameItemElement) : item as GameItemElement; if (el != null) el.ValidateSelect(true); } catch (Exception ex) { NoteError(ex); } }
         internal static BadgeState GetState(GameItemElement el)
         {
             BadgeState st;
@@ -99,7 +99,6 @@ namespace DeepSpaceBadges
         {
             if (!dirty)
             {
-                // 配置面板没有事件；16 帧轮询一次，改值后最多 0.27 秒生效。
                 if ((Time.frameCount & (ConfigPoll - 1)) != 0 || !ConfigChanged()) return;
                 dirty = true;
                 cursor = 0;

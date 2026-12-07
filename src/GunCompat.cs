@@ -38,11 +38,11 @@ namespace DeepSpaceBadges
                 try
                 {
                     condition.ExposeFeature(false, condition.IsRealFeatureCheaper());
-                    BadgeHost.RequestRefreshAll();
+                    BadgeHost.RequestRefreshAll(); BadgeHost.Refresh(item, null);
                 }
                 catch (Exception)
                 {
-                    try { condition.SetExposed(true); BadgeHost.RequestRefreshAll(); }
+                    try { condition.SetExposed(true); BadgeHost.RequestRefreshAll(); BadgeHost.Refresh(item, null); }
                     catch (Exception) { }
                 }
             }

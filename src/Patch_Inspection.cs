@@ -15,6 +15,7 @@ namespace DeepSpaceBadges
                 if (!ModEntry.Enabled || __instance == null || gameItem == null) return;
                 LogInspectEntry(gameItem);
                 if (!GeneralHelper.IsItemOwned(gameItem)) return;
+                if (gameItem.IsTag("BERRY_TAG")) { BadgeHost.Refresh(gameItem, null); return; }
                 if (gameItem.IsTag("ALREADY_CONFRONTED_TAG") || InspectionUIManager.IsConfrontLocked()) return;
                 if (gameItem.IsTag(TagCigarette) && HasFeature(gameItem, "CATEGORY_GENUINE_CIGARETTE"))
                 { __instance.OpenCigaretteConfrontPanel(gameItem); Log("cigarette", gameItem, "CATEGORY_GENUINE_CIGARETTE"); }

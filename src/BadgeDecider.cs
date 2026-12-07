@@ -43,8 +43,8 @@ namespace DeepSpaceBadges
                     if (f.IsRealFeatureCheaper()) worse = true;
                 }
             }
-            if (!relevant || unknown) return BadgeKind.Unknown;
-            return worse ? BadgeKind.Fake : BadgeKind.Genuine;
+            if (unknown) return BadgeKind.Unknown;
+            return !relevant ? BadgeKind.None : worse ? BadgeKind.Fake : BadgeKind.Genuine;
         }
         internal static bool HasUnidentified(List<GameItem> items)
         {

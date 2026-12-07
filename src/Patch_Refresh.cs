@@ -5,9 +5,9 @@ namespace DeepSpaceBadges
     internal static class Patch_Refresh
     {
         [HarmonyPatch(typeof(ItemFeature), "ExposeFeature", new Type[] { typeof(bool), typeof(bool) })]
-        internal static class ExposeFeaturePatch { private static void Postfix() { BadgeHost.RequestRefreshAll(); } }
+        internal static class ExposeFeaturePatch { private static void Postfix(ItemFeature __instance) { BadgeHost.RequestRefreshAll(); BadgeHost.Refresh(null, __instance); } }
         [HarmonyPatch(typeof(ItemFeature), "SetExposed", new Type[] { typeof(bool) })]
-        internal static class SetExposedPatch { private static void Postfix() { BadgeHost.RequestRefreshAll(); } }
+        internal static class SetExposedPatch { private static void Postfix(ItemFeature __instance) { BadgeHost.RequestRefreshAll(); BadgeHost.Refresh(null, __instance); } }
         [HarmonyPatch(typeof(ChemicalProductHelper), "GradeProduct", new Type[] { typeof(GameItem) })]
         internal static class GradeProductPatch { private static void Postfix() { BadgeHost.RequestRefreshAll(); } }
         [HarmonyPatch(typeof(ChemicalProductHelper), "SetPurityFeature", new Type[] { typeof(GameItem), typeof(ItemCondition), typeof(ItemCondition) })]
