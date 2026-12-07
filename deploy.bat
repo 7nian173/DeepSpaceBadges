@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "ROOT=%~dp0"
-set "GAME=E:\steam\steamapps\common\Probably Stolen"
+set "GAME=F:\SteamLibrary\steamapps\common\Probably Stolen"
 set "DEST=%GAME%\Mods\DeepSpaceBadges"
 
 if not exist "%ROOT%dist\DeepSpaceBadges\DeepSpaceBadges.dll" (

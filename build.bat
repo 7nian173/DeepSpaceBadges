@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "ROOT=%~dp0"
-set "GAME=E:\steam\steamapps\common\Probably Stolen"
+set "GAME=F:\SteamLibrary\steamapps\common\Probably Stolen"
 set "M=%GAME%\Probably Stolen_Data\Managed"
 set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
