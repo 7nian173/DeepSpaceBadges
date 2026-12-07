@@ -32,6 +32,7 @@ namespace DeepSpaceBadges
     internal sealed class BadgeHost : MonoBehaviour
     {
         private const int PerFrame = 40;
+        private const int ConfigPoll = 16;
 
         private static BadgeHost instance;
         private static readonly Dictionary<GameItemElement, BadgeState> States =
@@ -41,7 +42,9 @@ namespace DeepSpaceBadges
         private static bool dirty;
         private static int cursor;
         private static int reportedErrors;
-        private static string lastConfig;
+        private static string cfgCorner, cfgQuick, cfgExtra;
+        private static int cfgPx;
+        private static bool cfgUnknown, cfgQuickOn, cfgBerry, cfgBerryShop, cfgHideContainers, cfgHideMachines, cfgDetailTruth, cfgCompat;
 
         // ---------------------------------------------------------------
         internal static void Install()
@@ -119,32 +122,30 @@ namespace DeepSpaceBadges
         }
 
         // ---------------------------------------------------------------
+        private static bool ConfigChanged()
+        {
+            string corner = ModEntry.CornerValue, quick = ModEntry.QuickCornerValue, extra = ModEntry.BlacklistExtraValue;
+            int px = ModEntry.BadgePxValue;
+            bool unknown = ModEntry.UnknownOn, quickOn = ModEntry.QuickOn, berry = ModEntry.ShowBerryOn,
+                berryShop = ModEntry.BerryShopUnknownOn, hideContainers = ModEntry.HideContainersOn,
+                hideMachines = ModEntry.HideMachinesOn, detailTruth = ModEntry.DetailTruthDirectOn, compat = ModEntry.CompatOn;
+            if (corner == cfgCorner && quick == cfgQuick && extra == cfgExtra && px == cfgPx
+                && unknown == cfgUnknown && quickOn == cfgQuickOn && berry == cfgBerry && berryShop == cfgBerryShop
+                && hideContainers == cfgHideContainers && hideMachines == cfgHideMachines
+                && detailTruth == cfgDetailTruth && compat == cfgCompat) return false;
+            cfgCorner = corner; cfgQuick = quick; cfgExtra = extra; cfgPx = px;
+            cfgUnknown = unknown; cfgQuickOn = quickOn; cfgBerry = berry; cfgBerryShop = berryShop;
+            cfgHideContainers = hideContainers; cfgHideMachines = hideMachines; cfgDetailTruth = detailTruth; cfgCompat = compat;
+            return true;
+        }
+
         private void Update()
         {
-            // 配置面板改任何显示项都不会触发游戏事件，这里顺手盯一下值变化。
-            string config = ModEntry.CornerValue
-                + "|" + ModEntry.QuickCornerValue
-                + "|" + ModEntry.BadgePxValue
-                + "|" + ModEntry.UnknownOn
-                + "|" + ModEntry.QuickOn
-                + "|" + ModEntry.ShowBerryOn
-                + "|" + ModEntry.BerryShopUnknownOn
-                + "|" + ModEntry.HideContainersOn
-                + "|" + ModEntry.HideMachinesOn
-                + "|" + ModEntry.BlacklistExtraValue
-                + "|" + ModEntry.DetailTruthDirectOn
-                + "|" + ModEntry.CompatOn;
-
-            if (config != lastConfig)
-            {
-                lastConfig = config;
-                dirty = true;
-                cursor = 0;
-            }
-
             if (!dirty)
             {
-                return;
+                if ((Time.frameCount & (ConfigPoll - 1)) != 0 || !ConfigChanged()) return;
+                dirty = true;
+                cursor = 0;
             }
 
             int processed = 0;
