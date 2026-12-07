@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Manifest>
   <ID>DeepSpaceBadges</ID>
-  <Name>鉴定角标 / Appraisal Badges</Name>
+  <Name>深空当铺：可能是真的</Name>
   <Author>DeepSpace</Author>
-  <ModVersion>0.4.7</ModVersion>
+  <ModVersion>0.1</ModVersion>
   <Description>两类快捷显示：1) 未鉴定提醒——只给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画 ? / ✓ / ✗；2) 价格增幅 / 品质数值——价格按原版分阶段算法只算物品自身的成色、纯度、黑市溢价等特征，只有非 0 增幅才显示（0% 不画，鉴定与否由三态角标负责，不显示绝对售价），品质显示荧光莓 +2/+1、酒评分 +2、酵母 +1 紧跟小号 ×次数。新增容器/机器按特征放行、双击快速鉴定，以及 Gunsmith / 酿酒 / ItemDetails 运行期适配。纯显示层，不改数值、不写存档。 / Two quick displays: an appraisal reminder (? / ✓ / ✗) only where the game flags it, and a price gain / quality value computed from the item's own features with the vanilla staged formula (only non-zero gains are drawn; no absolute price). Adds feature-aware container/machine filtering, double-click inspection, and runtime compatibility with Gunsmith, Brewing and ItemDetails. Display-only.</Description>
   <GameVersions>
     <Version>0.46D</Version>
