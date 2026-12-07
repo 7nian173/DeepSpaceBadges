@@ -47,14 +47,7 @@ namespace DeepSpaceBadges
             cache = value;
             return value;
         }
-        internal static bool IsBrewingItem(GameItem item)
-        {
-            return item != null && item.identifier != null && item.identifier.StartsWith("be_", StringComparison.Ordinal);
-        }
-        internal static bool IsDarkroomOrStoreContainer(GameItem item)
-        {
-            return item != null && item.IsTag(TagContainer);
-        }
+        internal static bool IsBrewingItem(GameItem item) { return item != null && item.identifier != null && item.identifier.StartsWith("be_", StringComparison.Ordinal); }
         internal static bool IsPlayerContext(GameItem item)
         {
             if (item == null) return false;
