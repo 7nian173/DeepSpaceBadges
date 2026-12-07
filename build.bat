@@ -1,7 +1,7 @@
 @echo off
 setlocal
 set "ROOT=%~dp0"
-set "GAME=E:\steam\steamapps\common\Probably Stolen"
+set "GAME=F:\SteamLibrary\steamapps\common\Probably Stolen"
 set "M=%GAME%\Probably Stolen_Data\Managed"
 set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
@@ -39,6 +39,7 @@ if exist "%ROOT%dist" rmdir /s /q "%ROOT%dist"
 mkdir "%ROOT%dist\DeepSpaceBadges"
 copy /y "%ROOT%mod\DeepSpaceBadges.dll" "%ROOT%dist\DeepSpaceBadges\" >nul
 copy /y "%ROOT%mod\manifest.xml" "%ROOT%dist\DeepSpaceBadges\" >nul
+if exist "%ROOT%preview.png" copy /y "%ROOT%preview.png" "%ROOT%dist\DeepSpaceBadges\" >nul
 xcopy /y /i /q "%ROOT%Localization" "%ROOT%dist\DeepSpaceBadges\Localization\" >nul
 
 echo [build] ok: mod\DeepSpaceBadges.dll, staged in dist\DeepSpaceBadges
