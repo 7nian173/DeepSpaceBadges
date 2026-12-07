@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 namespace DeepSpaceBadges
 {
@@ -15,7 +16,8 @@ namespace DeepSpaceBadges
                 if (!ModEntry.Enabled || __instance == null || gameItem == null) return;
                 LogInspectEntry(gameItem);
                 if (!GeneralHelper.IsItemOwned(gameItem)) return;
-                if (gameItem.IsTag("BERRY_TAG")) { BadgeHost.Refresh(gameItem, null); return; }
+                bool confront = gameItem.IsTag(TagCigarette) || gameItem.IsTag(TagStamp) || gameItem.IsTag(TagInjector);
+                if (!confront) ExposeOwned(gameItem);
                 if (gameItem.IsTag("ALREADY_CONFRONTED_TAG") || InspectionUIManager.IsConfrontLocked()) return;
                 if (gameItem.IsTag(TagCigarette) && HasFeature(gameItem, "CATEGORY_GENUINE_CIGARETTE"))
                 { __instance.OpenCigaretteConfrontPanel(gameItem); Log("cigarette", gameItem, "CATEGORY_GENUINE_CIGARETTE"); }
@@ -23,8 +25,27 @@ namespace DeepSpaceBadges
                 { __instance.OpenStampConfrontPanel(gameItem); Log("stamp", gameItem, "CATEGORY_GENUINE_STAMP"); }
                 else if (gameItem.IsTag(TagInjector) && HasFeature(gameItem, "CATEGORY_GENUINE_INJECTOR"))
                 { __instance.OpenInjectorConfrontPanel(gameItem); Log("injector", gameItem, "CATEGORY_GENUINE_INJECTOR"); }
+                BadgeHost.RequestRefreshAll();
+                BadgeHost.Refresh(gameItem, null);
             }
             catch (Exception e) { BadgeHost.NoteError(e); }
+        }
+        // 自有物品没有商人鉴定流程：打开放大镜即视为完成鉴定，把相关特征标为已知，
+        // 否则 IsExposed 永远为 false，格子上的 ? 会一直留着。
+        private static void ExposeOwned(GameItem item)
+        {
+            List<ItemFeature> features = item.itemFeatures;
+            if (features == null) return;
+            int exposed = 0;
+            for (int i = 0; i < features.Count; i++)
+            {
+                ItemFeature f = features[i];
+                if (f == null || f.isDisabled || f.IsExposed()) continue;
+                try { f.ExposeFeature(true, false); exposed++; }
+                catch (Exception) { }
+            }
+            if (exposed > 0 && ModEntry.Logger != null)
+                ModEntry.Logger.Log("owned inspect exposed " + exposed + " feature(s): id=" + item.identifier);
         }
         private static bool HasFeature(GameItem item, string category)
         {
