@@ -16,6 +16,7 @@ namespace DeepSpaceBadges
         private static void Render(GameItemElement el)
         {
             if (el == null || el.IsDestroyed()) return;
+            if (!ModEntry.Enabled) { BadgeHost.Hide(el); return; }
             BadgeState st = BadgeHost.GetState(el);
             BadgeKind kind = BadgeKind.None;
             string quickText = null, quickSup = null;

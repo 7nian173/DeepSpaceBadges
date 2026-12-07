@@ -56,8 +56,9 @@ namespace DeepSpaceBadges
                     "cfg.require_inspect_tool.tip", "只有持有放大镜或仿生机械手时，双击才打开鉴定页。关掉则不限道具。");
                 DetailTruthDirect = BoolCfg(cfg, "detail_truth_direct", true, "兼容", "cfg.detail_truth_direct", "ItemDetails 开真伪直显时跟着直显",
                     "cfg.detail_truth_direct.tip", "检测到 ItemDetails 且它开了「直接显示真伪」时，自己的物品跳过问号直接画 ✓ / ✗；商家物品仍画 ?。结论由本 MOD 自算。");
-                CompatMods = BoolCfg(cfg, "compat_mods", true, "兼容", "cfg.compat_mods", "启用已安装 MOD 适配",
-                    "cfg.compat_mods.tip", "自动识别枪械扩展（Gunsmith / Tarkov）、酿酒、ItemDetails；枪械附加逻辑整套跟随枪械扩展门控，未检测到就完全跳过。" + "\n" + ModCompat.Summary());
+                CompatMods = cfg.Define("compat_mods", true, "兼容",
+                    delegate { return Text("cfg.compat_mods", "启用已安装 MOD 适配"); },
+                    delegate { return Text("cfg.compat_mods.tip", "自动识别枪械扩展（Gunsmith / Tarkov）、酿酒、ItemDetails；枪械附加逻辑整套跟随枪械扩展门控，未检测到就完全跳过。") + "\n" + ModCompat.Summary(); }, false);
             }
             catch (Exception e)
             {

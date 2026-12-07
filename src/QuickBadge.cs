@@ -36,6 +36,7 @@ namespace DeepSpaceBadges
             double inf = Math.Max(0.0, 1.0 + innate / 100.0);
             double mf = Math.Max(0.0, 1.0 + market / 100.0);
             percent = (int)Math.Round((inf * mf - 1.0) * 100.0);
+            System.Diagnostics.Debug.Assert(percent >= -100);
             return percent != 0;
         }
         internal static string Format(int percent) { return BadgeSprites.PercentText(percent); }

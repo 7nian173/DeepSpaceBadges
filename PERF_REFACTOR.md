@@ -1,7 +1,7 @@
 # refactor 阶段报告（DeepSpaceBadges v0.4.3 分支）
 
 - 起点：baseline `fabc4bb` → perf `bc593ac`
-- 本阶段：把 14 个 `.cs` 从 **3087 行（实测）压到 1336 行**，削减 **56.7%**，低于用户目标 1343。
+- 本阶段：把 14 个 `.cs` 从 **3087 行（实测）压到 1336 行**，削减 **56.7%**；invariants 阶段加 7 行关闭/缓存守卫后，最终 **1343 行**，仍 ≤1343 目标。
 - 补丁类：**30**；`missing: 0`；`IMod implementers: 1`；`scanreflection: 0`。
 - DLL：49,664 B；SHA256 `8BDA3CC3840B2C78A9079ADBCFA58351AA4882401EA4F8630A4EAD31B4497FA1`。
 

@@ -47,6 +47,7 @@ namespace DeepSpaceBadges
             reportedErrors++;
             if (ModEntry.Logger != null && reportedErrors <= 5) ModEntry.Logger.Warning("badge render error: " + e);
         }
+        internal static void Hide(GameItemElement el) { BadgeState st; if (States.TryGetValue(el, out st)) for (int i = 0; i < 6; i++) { Image img = st.Nodes[i]; if (img != null) img.enabled = false; } }
         internal static void Shutdown()
         {
             dirty = false;
@@ -61,6 +62,7 @@ namespace DeepSpaceBadges
             }
             States.Clear();
             Order.Clear();
+            BadgeSprites.ClearCache();
             if (instance != null)
             {
                 UnityEngine.Object.Destroy(instance.gameObject);

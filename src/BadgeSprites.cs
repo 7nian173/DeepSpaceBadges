@@ -17,6 +17,7 @@ namespace DeepSpaceBadges
             check = BuildCheck();
             cross = BuildCross();
         }
+        internal static void ClearCache() { foreach (Sprite s in TextCache.Values) { UnityEngine.Object.Destroy(s.texture); UnityEngine.Object.Destroy(s); } TextCache.Clear(); PlainCache.Clear(); PercentCache.Clear(); SupCache.Clear(); }
         internal static int TextPixelWidth(string text)
         {
             return text == null || text.Length == 0 ? 0 : text.Length * (FontW + FontGap) - FontGap;

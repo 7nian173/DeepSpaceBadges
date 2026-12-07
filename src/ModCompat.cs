@@ -58,7 +58,8 @@ namespace DeepSpaceBadges
                 EmporiumEntry e = EmporiumEntry.Instance;
                 if (e == null) return false;
                 bool front; bool under = IsUnderAny(item, e.frontInvinvElement, e.backInvinvElement, e.invElement,
-                    e.showcaseElement, e.docInvElement, e.hiddenElement, out front);                return under && !front;
+                    e.showcaseElement, e.docInvElement, e.hiddenElement, out front);
+                return under && !front;
             }
             catch (Exception) { return false; }
         }
