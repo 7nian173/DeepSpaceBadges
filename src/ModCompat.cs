@@ -8,7 +8,6 @@ namespace DeepSpaceBadges
         internal const string IdBrewing = "brewing_expansion";
         internal const string IdItemDetails = "item_details";
         internal const string TagMagnifier = "MAGNIFYING_GLASS";
-        internal const string TagHand = "HAND_TAG";
         internal const string TagContainer = "CONTAINER_TAG";
         internal const string TagStandardMachine = "STANDARD_MACHINE_TAG";
         internal const string TagBrokenMachine = "BROKEN_MACHINE_TAG";
@@ -174,7 +173,7 @@ namespace DeepSpaceBadges
                 for (int i = 0; i < items.Count; i++)
                 {
                     GameItem item = items[i];
-                    if (item != null && (item.IsTag(TagMagnifier) || item.IsTag(TagHand)) && IsPlayerContext(item)) return true;
+                    if (item != null && item.IsTag(TagMagnifier) && IsPlayerContext(item)) return true;
                 }
             }
             catch (Exception) { }
