@@ -1,8 +1,5 @@
 # DeepSpaceBadges · 深空当铺：可能是真的（鉴定角标）
 
-当前发布版本：`0.1.1`。内部 ID 仍为 `DeepSpaceBadges`，不要改，否则会变成另一个 MOD。
-
-《深空当铺：可能是偷的》(Probably Stolen, appid 4348910) 的显示层 MOD。
 
 ## 下载 / 安装
 
