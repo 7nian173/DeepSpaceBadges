@@ -4,6 +4,16 @@
 
 《深空当铺：可能是偷的》(Probably Stolen, appid 4348910) 的显示层 MOD。
 
+## 下载 / 安装
+
+- **Steam 创意工坊**：https://steamcommunity.com/sharedfiles/filedetails/?id=3852937944
+- **GitHub Releases**：https://github.com/7nian173/DeepSpaceBadges/releases
+- **手动安装**：把 `DeepSpaceBadges.dll`、`manifest.xml`、`preview.png` 和 `Localization/` 放进 `游戏目录\Mods\DeepSpaceBadges\`，在游戏 Mods 页启用后重启游戏。
+
+只支持 **Probably Stolen 0.46D**（appid `4348910`）。纯显示层，不改数值、不写存档。MIT License。
+
+## 功能
+
 - **未鉴定提醒**：给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画三态角标 ——
   `?` 未鉴定（黄）/ `✓` 已鉴定·正品（绿）/ `✗` 已鉴定·赝品（红）
 - **快捷显示（两类）**：
@@ -17,6 +27,15 @@
 - **双击快速鉴定**：持有放大镜时，双击待鉴定物品直接打开原生鉴定页；枪械扩展在跑时才接管枪械双击
 - **工坊适配**：Gunsmith/Tarkov 枪械附加逻辑统一门控、酿酒品质值、ItemDetails 真伪直显联动；只在检测到 MOD 时启用
 - 点「全部买下」时，若报价里有未鉴定物品，用游戏原生确认框提示，可跳过直接成交
+
+## 兼容 MOD
+
+检测到才启用，没检测到就跳过：
+
+- [Gunsmith Expansion / 枪匠](https://steamcommunity.com/sharedfiles/filedetails/?id=3834619049)
+- [枪匠：更好的改枪界面](https://steamcommunity.com/sharedfiles/filedetails/?id=3831650864)
+- [Brewing Expansion / 酿酒拓展](https://steamcommunity.com/sharedfiles/filedetails/?id=3829730904)
+- [ItemDetails / 物品详情](https://steamcommunity.com/sharedfiles/filedetails/?id=3828868413)
 
 ## 目录
 
