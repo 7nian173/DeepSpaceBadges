@@ -4,7 +4,7 @@
   <Name>深空当铺：可能是真的</Name>
   <Author>DeepSpace</Author>
   <ModVersion>0.1.1</ModVersion>
-  <Description>两类快捷显示：1) 未鉴定提醒——只给游戏标了「待鉴定物品 / 可使用放大镜进行检查」的物品画 ? / ✓ / ✗；2) 价格增幅 / 品质数值——价格按原版分阶段算法只算物品自身的成色、纯度、黑市溢价等特征，只有非 0 增幅才显示（0% 不画，鉴定与否由三态角标负责，不显示绝对售价），品质显示荧光莓 +2/+1、酒评分 +2、酵母 +1 紧跟小号 ×次数。新增容器/机器按特征放行、双击快速鉴定（默认需放大镜），以及 Gunsmith / 酿酒 / ItemDetails 运行期适配。纯显示层，不改数值、不写存档。 / Two quick displays: an appraisal reminder (? / ✓ / ✗) only where the game flags it, and a price gain / quality value computed from the item's own features with the vanilla staged formula (only non-zero gains are drawn; no absolute price). Adds feature-aware container/machine filtering, double-click inspection, and runtime compatibility with Gunsmith, Brewing and ItemDetails. Display-only.</Description>
+  <Description>只画，不改。把游戏本来就有的鉴定状态、价格增幅和品质数值画到物品格上：? 未鉴定 / ✓ 正品 / ✗ 赝品。价格只在有非 0 增幅时显示，不显示绝对售价；品质支持荧光莓、酒和酵母 / 发酵机器。另有双击鉴定、批量购买提醒、容器 / 机器过滤，以及 Gunsmith、酿酒、ItemDetails 的运行期适配。纯显示层，不改数值、不写存档。 / Draws only; changes nothing. Puts the game's own appraisal state, price modifier, and quality values on item slots: ? unidentified / ✓ genuine / ✗ fake. Price modifiers appear only when non-zero; no absolute price. Quality covers glowberries, wine, and yeast / fermentation machines. Also adds double-click inspection, a bulk-buy warning, container / machine filtering, and runtime compatibility with Gunsmith, Brewing, and ItemDetails. Display-only; no stat or save changes.</Description>
   <GameVersions>
     <Version>0.46D</Version>
   </GameVersions>
