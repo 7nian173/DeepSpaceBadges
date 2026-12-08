@@ -52,8 +52,8 @@ namespace DeepSpaceBadges
                     delegate { return Text("cfg.blacklist_extra.tip", "逗号分隔的标签或物品类型，例如 STANDARD_MACHINE_TAG。留空即可；未知键会被忽略。"); }, false);
                 DoubleClickInspect = BoolCfg(cfg, "double_click_inspect", true, "兼容", "cfg.double_click_inspect", "双击快速鉴定",
                     "cfg.double_click_inspect.tip", "对需要鉴定的物品双击，直接打开游戏原生鉴定页；面板开着时双击另一件可切换。");
-                RequireInspectTool = BoolCfg(cfg, "require_inspect_tool", true, "兼容", "cfg.require_inspect_tool", "需要放大镜/机械手",
-                    "cfg.require_inspect_tool.tip", "只有持有放大镜或仿生机械手时，双击才打开鉴定页。关掉则不限道具。");
+                RequireInspectTool = BoolCfg(cfg, "require_inspect_tool", true, "兼容", "cfg.require_inspect_tool", "需要放大镜",
+                    "cfg.require_inspect_tool.tip", "只有持有放大镜时，双击才打开鉴定页。关掉则不限道具。");
                 DetailTruthDirect = BoolCfg(cfg, "detail_truth_direct", true, "兼容", "cfg.detail_truth_direct", "ItemDetails 开真伪直显时跟着直显",
                     "cfg.detail_truth_direct.tip", "检测到 ItemDetails 且它开了「直接显示真伪」时，自己的物品跳过问号直接画 ✓ / ✗；商家物品仍画 ?。结论由本 MOD 自算。");
                 CompatMods = cfg.Define("compat_mods", true, "兼容",
